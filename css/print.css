@@ -1,0 +1,13 @@
+@media print {
+  body { background: #ffffff !important; color: #0f172a !important; }
+  .no-print, .modal-overlay, .toast { display: none !important; }
+  .container { max-width: 100%; padding: 0; }
+  .card, .stat-box, .entry-item {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+  .stat-val { color: #0f766e !important; }
+  #tab-report { display: block !important; }
+}

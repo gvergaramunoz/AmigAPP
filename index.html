@@ -1,2226 +1,264 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AmigAPP — Tu espacio seguro entre sesiones</title>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/theme.css" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/print.css" media="print" />
+
   <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --bg-deep: #0b1120;
-      --card: #1e293b;
-      --card-hover: #243247;
-      --border: #334155;
-      --border-soft: rgba(51, 65, 85, 0.7);
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-soft: #cbd5e1;
-      --indigo: #6366f1;
-      --indigo-light: #818cf8;
-      --teal: #14b8a6;
-      --teal-light: #2dd4bf;
-      --rose: #f43f5e;
-      --amber: #f59e0b;
-      --sky: #38bdf8;
-      --radius: 16px;
-      --radius-lg: 22px;
-      --shadow: 0 20px 45px rgba(2, 6, 23, 0.45);
-      --card-shadow: 0 10px 30px rgba(2, 6, 23, 0.25);
-      --overlay-bg: rgba(2, 6, 23, 0.78);
-      --btn-secondary-bg: #0f172a;
-      --google-bg: #ffffff;
-      --google-text: #0f172a;
-      --google-border: transparent;
-      --chart-grid: rgba(51, 65, 85, 0.4);
-      --chart-text: #94a3b8;
-      --chart-legend: #cbd5e1;
-      --chart-border: #1e293b;
-      --session-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(20, 184, 166, 0.12));
-      --session-border: rgba(45, 212, 191, 0.35);
-    }
-
-    [data-theme="light"] {
-      --bg: #f1f5f9;
-      --bg-deep: #e2e8f0;
-      --card: #ffffff;
-      --card-hover: #f8fafc;
-      --border: #cbd5e1;
-      --border-soft: rgba(148, 163, 184, 0.55);
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --text-soft: #334155;
-      --indigo: #4f46e5;
-      --indigo-light: #4338ca;
-      --teal: #0d9488;
-      --teal-light: #0f766e;
-      --rose: #e11d48;
-      --amber: #d97706;
-      --sky: #0284c7;
-      --shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
-      --card-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-      --overlay-bg: rgba(15, 23, 42, 0.45);
-      --btn-secondary-bg: #f8fafc;
-      --google-bg: #ffffff;
-      --google-text: #0f172a;
-      --google-border: #cbd5e1;
-      --chart-grid: rgba(148, 163, 184, 0.35);
-      --chart-text: #475569;
-      --chart-legend: #1e293b;
-      --chart-border: #ffffff;
-      --session-bg: linear-gradient(135deg, rgba(79, 70, 229, 0.08), rgba(13, 148, 136, 0.09));
-      --session-border: rgba(13, 148, 136, 0.35);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      line-height: 1.5;
-      min-height: 100vh;
-      transition: background-color 0.25s ease, color 0.25s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    svg {
-      display: inline-block;
-      vertical-align: middle;
-      flex-shrink: 0;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Buttons */
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: none;
-      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    button:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--teal), var(--indigo));
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 0.92rem;
-      padding: 12px 20px;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 8px 20px rgba(20, 184, 166, 0.25);
-    }
-
-    .btn-primary:hover {
-      opacity: 0.94;
-    }
-
-    .btn-secondary {
-      background: var(--btn-secondary-bg);
-      color: var(--text-soft);
-      border: 1px solid var(--border);
-      font-weight: 600;
-      font-size: 0.82rem;
-      padding: 8px 14px;
-      border-radius: 10px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-decoration: none;
-    }
-
-    .btn-secondary:hover {
-      background: var(--card-hover);
-    }
-
-    .btn-theme {
-      background: var(--btn-secondary-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-size: 1rem;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-    }
-
-    .btn-theme:hover {
-      background: var(--card-hover);
-    }
-
-    .btn-danger {
-      background: var(--rose);
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 0.85rem;
-      padding: 9px 16px;
-      border-radius: 10px;
-    }
-
-    .btn-danger:hover {
-      opacity: 0.92;
-    }
-
-    .btn-google {
-      width: 100%;
-      background: var(--google-bg);
-      color: var(--google-text);
-      border: 1px solid var(--google-border);
-      font-weight: 700;
-      font-size: 0.95rem;
-      padding: 13px 18px;
-      border-radius: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
-    }
-
-    .btn-google:hover {
-      background: #f1f5f9;
-    }
-
-    /* Toast Notifications */
-    #toast-container {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      z-index: 2000;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 320px;
-      pointer-events: none;
-    }
-
-    .toast {
-      pointer-events: auto;
-      padding: 12px 16px;
-      border-radius: 14px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #ecfdf5;
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(20, 184, 166, 0.5);
-      box-shadow: var(--shadow);
-      transition: opacity 0.3s ease, transform 0.3s ease;
-    }
-
-    .toast.error {
-      color: #ffe4e6;
-      background: rgba(76, 5, 25, 0.95);
-      border-color: rgba(244, 63, 94, 0.55);
-    }
-
-    /* Modals (Strictly hidden by default!) */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      background: var(--overlay-bg);
-      backdrop-filter: blur(4px);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      width: 100%;
-      max-width: 400px;
-      box-shadow: var(--shadow);
-    }
-
-    .modal-box h3 {
-      margin: 0 0 8px;
-      font-size: 1.12rem;
-      color: var(--text);
-    }
-
-    .modal-box p {
-      margin: 0 0 18px;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    /* Login Screen */
-    .login-wrapper {
-      position: relative;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.14), transparent 40%),
-        radial-gradient(circle at 80% 80%, rgba(20, 184, 166, 0.14), transparent 40%),
-        var(--bg);
-    }
-
-    .login-theme-btn {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-    }
-
-    .login-card {
-      background: var(--card);
-      border: 1px solid var(--border-soft);
-      border-radius: 26px;
-      padding: 36px 28px;
-      width: 100%;
-      max-width: 420px;
-      text-align: center;
-      box-shadow: var(--shadow);
-    }
-
-    .logo-badge {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, var(--teal), var(--indigo));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 18px;
-      box-shadow: 0 10px 24px rgba(20, 184, 166, 0.25);
-    }
-
-    .login-card h1 {
-      margin: 0 0 6px;
-      font-size: 1.9rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-
-    .login-subtitle {
-      margin: 0 0 10px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: var(--teal-light);
-    }
-
-    .login-desc {
-      margin: 0 0 26px;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .login-error {
-      margin-top: 14px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.78rem;
-      color: #fecdd3;
-      background: rgba(136, 19, 55, 0.55);
-      border: 1px solid rgba(244, 63, 94, 0.45);
-      text-align: left;
-    }
-
-    /* Main App Container */
-    .app-container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 22px 16px 64px;
-    }
-
-    /* Header */
-    .app-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--teal), var(--indigo));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 16px rgba(20, 184, 166, 0.25);
-    }
-
-    .brand-text h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-
-    .brand-text p {
-      margin: 0;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--btn-secondary-bg);
-      border: 1px solid var(--border);
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-soft);
-    }
-
-    .sync-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--amber);
-    }
-
-    .sync-dot.synced {
-      background: #10b981;
-    }
-
-    .sync-dot.error {
-      background: var(--rose);
-    }
-
-    .user-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 10px 4px 4px;
-      border-radius: 999px;
-      background: var(--btn-secondary-bg);
-      border: 1px solid var(--border);
-    }
-
-    .user-avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
-      object-fit: cover;
-    }
-
-    .user-initials {
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
-      background: rgba(20, 184, 166, 0.2);
-      color: var(--teal-light);
-      font-size: 0.72rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .user-name {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--text);
-      max-width: 115px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    /* Next Session Banner */
-    .session-banner {
-      background: var(--session-bg);
-      border: 1px solid var(--session-border);
-      border-radius: var(--radius-lg);
-      padding: 16px 18px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .session-info {
-      min-width: 220px;
-      flex: 1;
-    }
-
-    .session-header-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 4px;
-    }
-
-    .session-label {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-weight: 700;
-      color: var(--teal-light);
-    }
-
-    .session-badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: rgba(99, 102, 241, 0.18);
-      color: var(--indigo-light);
-      border: 1px solid rgba(99, 102, 241, 0.35);
-    }
-
-    .session-title {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .session-meta {
-      margin: 3px 0 0;
-      font-size: 0.82rem;
-      color: var(--text-soft);
-    }
-
-    .session-link {
-      color: var(--teal-light);
-      font-weight: 600;
-      text-decoration: underline;
-    }
-
-    .session-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    /* Tabs */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      background: var(--btn-secondary-bg);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius);
-      padding: 6px;
-      margin-bottom: 20px;
-    }
-
-    @media (max-width: 640px) {
-      .tabs {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    .tab-btn {
-      background: transparent;
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.84rem;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid transparent;
-    }
-
-    .tab-btn:hover {
-      color: var(--text);
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(20, 184, 166, 0.18), rgba(99, 102, 241, 0.2));
-      border-color: rgba(45, 212, 191, 0.45);
-      color: var(--teal-light);
-    }
-
-    /* Cards & Forms */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: var(--card-shadow);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .card + .card {
-      margin-top: 16px;
-    }
-
-    .card-title {
-      margin: 0 0 4px;
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .card-subtitle {
-      margin: 0 0 18px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .mood-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    @media (max-width: 520px) {
-      .mood-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    .mood-btn {
-      background: var(--btn-secondary-bg);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 10px;
-      text-align: center;
-      color: var(--text-soft);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .mood-btn .emoji {
-      font-size: 1.85rem;
-      line-height: 1;
-    }
-
-    .mood-btn .label {
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .mood-btn.selected[data-mood="feliz"] {
-      border-color: #10b981;
-      background: rgba(16, 185, 129, 0.14);
-      color: var(--text);
-    }
-
-    .mood-btn.selected[data-mood="enojado"] {
-      border-color: #f43f5e;
-      background: rgba(244, 63, 94, 0.14);
-      color: var(--text);
-    }
-
-    .mood-btn.selected[data-mood="triste"] {
-      border-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--text);
-    }
-
-    .mood-btn.selected[data-mood="meh"] {
-      border-color: #f59e0b;
-      background: rgba(245, 158, 11, 0.14);
-      color: var(--text);
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 480px) {
-      .form-row-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .field-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-soft);
-      margin-bottom: 6px;
-    }
-
-    .intensity-value {
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: var(--teal-light);
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--teal);
-      cursor: pointer;
-    }
-
-    input[type="text"],
-    input[type="date"],
-    input[type="time"],
-    select,
-    textarea {
-      width: 100%;
-      background: var(--bg-deep);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
-      border-color: var(--teal);
-    }
-
-    textarea {
-      min-height: 110px;
-      resize: vertical;
-    }
-
-    .tags-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tag-btn {
-      background: var(--btn-secondary-bg);
-      border: 1px solid var(--border);
-      color: var(--text-soft);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 7px 13px;
-      border-radius: 999px;
-    }
-
-    .tag-btn.selected {
-      background: rgba(99, 102, 241, 0.22);
-      border-color: var(--indigo-light);
-      color: var(--text);
-    }
-
-    /* History */
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .filter-bar input[type="text"] {
-      flex: 1;
-      min-width: 180px;
-    }
-
-    .filter-bar select {
-      width: auto;
-      min-width: 150px;
-    }
-
-    .entry-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .entry-card {
-      background: var(--btn-secondary-bg);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 16px;
-    }
-
-    .entry-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .entry-mood {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: var(--text);
-    }
-
-    .entry-pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(20, 184, 166, 0.16);
-      color: var(--teal-light);
-    }
-
-    .entry-date {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .entry-event {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--indigo-light);
-      margin: 4px 0;
-    }
-
-    .entry-note {
-      font-size: 0.88rem;
-      color: var(--text-soft);
-      margin: 6px 0 10px;
-      white-space: pre-wrap;
-    }
-
-    .entry-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .entry-tag {
-      font-size: 0.72rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
-
-    .btn-icon-del {
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 8px;
-    }
-
-    .btn-icon-del:hover {
-      color: var(--rose);
-      background: rgba(244, 63, 94, 0.12);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 32px 16px;
-      color: var(--text-muted);
-      font-size: 0.88rem;
-    }
-
-    /* Trends Grid */
-    .trends-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 720px) {
-      .trends-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .chart-box {
-      position: relative;
-      height: 250px;
-      width: 100%;
-    }
-
-    .triggers-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .trigger-row-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      margin-bottom: 4px;
-      color: var(--text-soft);
-    }
-
-    .trigger-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--bg-deep);
-      overflow: hidden;
-    }
-
-    .trigger-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--teal), var(--indigo));
-    }
-
-    /* Report */
-    .report-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .report-controls .ctrl {
-      min-width: 140px;
-    }
-
-    .report-paper {
-      background: #ffffff;
-      color: #0f172a;
-      border-radius: 18px;
-      padding: 28px;
-      border: 1px solid #cbd5e1;
-    }
-
-    .report-header {
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-    }
-
-    .report-header h2 {
-      margin: 0 0 4px;
-      font-size: 1.35rem;
-      color: #0f172a;
-    }
-
-    .report-header p {
-      margin: 0;
-      font-size: 0.84rem;
-      color: #475569;
-    }
-
-    .report-kpis {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    @media (max-width: 560px) {
-      .report-kpis {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .report-kpi {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-
-    .report-kpi span {
-      display: block;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #64748b;
-      font-weight: 700;
-    }
-
-    .report-kpi strong {
-      display: block;
-      margin-top: 4px;
-      font-size: 1.25rem;
-      color: #0f172a;
-    }
-
-    .report-section {
-      margin-top: 18px;
-    }
-
-    .report-section h3 {
-      margin: 0 0 8px;
-      font-size: 0.96rem;
-      color: #1e293b;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 4px;
-    }
-
-    .report-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-    }
-
-    .report-table th,
-    .report-table td {
-      padding: 8px 6px;
-      text-align: left;
-      border-bottom: 1px solid #e2e8f0;
-      vertical-align: top;
-      color: #0f172a;
-    }
-
-    .report-table th {
-      color: #475569;
-      font-weight: 700;
-      background: #f8fafc;
-    }
-
-    /* Print Styles */
-    @media print {
-      body {
-        background: #ffffff !important;
-        color: #0f172a !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .app-container {
-        padding: 0 !important;
-        max-width: 100% !important;
-      }
-      .card {
-        border: none !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-        background: #ffffff !important;
-      }
-      .report-paper {
-        border: none !important;
-        padding: 0 !important;
-      }
-      #tab-registrar, #tab-historial, #tab-tendencias {
-        display: none !important;
-      }
-      #tab-reporte {
-        display: block !important;
-      }
-    }
-  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
-  <!-- Toast Container -->
-  <div id="toast-container" class="no-print"></div>
-
-  <!-- Confirmation Modal (Hidden by default) -->
-  <div id="confirm-modal" class="modal-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-box">
-      <h3 id="modal-title">¿Confirmar acción?</h3>
-      <p id="modal-message">Esta acción no se puede deshacer.</p>
-      <div class="modal-actions">
-        <button type="button" id="modal-cancel" class="btn-secondary">Cancelar</button>
-        <button type="button" id="modal-confirm" class="btn-danger">Eliminar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Next Session Scheduler Modal (Hidden by default) -->
-  <div id="session-modal" class="modal-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="session-modal-title">
-    <div class="modal-box" style="max-width:440px;">
-      <h3 id="session-modal-title">Programar próxima sesión</h3>
-      <p style="margin-bottom:14px;">Guarda la fecha y detalles de tu próxima consulta. Se sincronizará en tiempo real en tus dispositivos.</p>
-      <form id="session-form">
-        <div class="form-row-2 form-group">
-          <div>
-            <label class="field-label" for="session-date">Fecha</label>
-            <input type="date" id="session-date" required>
-          </div>
-          <div>
-            <label class="field-label" for="session-time">Hora</label>
-            <input type="time" id="session-time" required>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="field-label" for="session-mode">Modalidad</label>
-          <select id="session-mode" onchange="onSessionModeChange()">
-            <option value="online">Online (videollamada)</option>
-            <option value="presencial">Presencial</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="field-label" for="session-link">Enlace de videollamada o dirección (opcional)</label>
-          <input type="text" id="session-link" placeholder="https://meet.google.com/... (opcional)">
-        </div>
-        <div class="form-group">
-          <label class="field-label" for="session-focus">Nota o foco para la sesión (opcional)</label>
-          <input type="text" id="session-focus" placeholder="Ej: Revisar detonantes de la semana en el trabajo">
-        </div>
-        <div class="modal-actions" style="justify-content:space-between;align-items:center;">
-          <button type="button" id="session-clear-btn" class="btn-secondary" style="color:var(--rose);" onclick="clearNextSession()">Quitar sesión</button>
-          <div style="display:flex;gap:8px;">
-            <button type="button" class="btn-secondary" onclick="closeSessionModal()">Cancelar</button>
-            <button type="submit" class="btn-primary" style="padding:9px 16px;">Guardar</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Login Screen -->
-  <section id="login-screen" class="login-wrapper no-print">
-    <button type="button" class="btn-theme login-theme-btn theme-toggle-btn" onclick="toggleTheme()" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">🌙</button>
+  <!-- ================= LOGIN SCREEN ================= -->
+  <div id="login-screen" class="login-wrapper">
+    <button id="login-theme-btn" class="btn-theme login-theme-btn" title="Cambiar tema">🌙</button>
     <div class="login-card">
-      <div class="logo-badge">
-        <svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <path d="M12 18C12 12.477 16.477 8 22 8H42C47.523 8 52 12.477 52 18V36C52 41.523 47.523 46 42 46H26L14 55V45.4C12.74 43.36 12 40.96 12 38.4V18Z" fill="#0f172a"/>
-          <circle cx="25" cy="26" r="3.2" fill="#fef08a"/>
-          <circle cx="39" cy="26" r="3.2" fill="#fef08a"/>
-          <path d="M23 34C25.5 37.5 38.5 37.5 41 34" stroke="#5eead4" stroke-width="3.5" stroke-linecap="round"/>
+      <div class="logo-box logo-box--lg">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          <path d="M8 10h.01M16 10h.01"></path>
+          <path d="M9.5 13a3.5 3.5 0 0 0 5 0"></path>
         </svg>
       </div>
       <h1>AmigAPP</h1>
-      <p class="login-subtitle">Tu espacio seguro entre sesiones</p>
-      <p class="login-desc">Registra cómo te sientes, identifica detonantes y genera un reporte claro para tu psicólogo. Tus datos se sincronizan de forma privada con tu cuenta de Google.</p>
+      <p class="subtitle">Tu espacio seguro entre sesiones. Registra cómo te sientes y llévalo claro a terapia.</p>
 
-      <button type="button" id="google-signin-btn" class="btn-google" onclick="signInWithGoogle()">
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+      <button id="google-login-btn" class="btn-google">
+        <svg width="20" height="20" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
         </svg>
-        <span>Continuar con Google</span>
+        Continuar con Google
       </button>
 
-      <div id="login-error" class="login-error hidden"></div>
+      <p id="login-error" class="login-error hidden"></p>
+      <p class="login-note">Tus registros son 100% privados y se sincronizan en tiempo real con tu cuenta.</p>
     </div>
-  </section>
+  </div>
 
-  <!-- Main App Container (Hidden until signed in) -->
-  <div id="app-container" class="app-container hidden">
+  <!-- ================= MAIN APP ================= -->
+  <div id="app-shell" class="container hidden">
 
     <!-- Header -->
     <header class="app-header no-print">
       <div class="brand">
-        <div class="brand-icon">
-          <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <path d="M12 18C12 12.477 16.477 8 22 8H42C47.523 8 52 12.477 52 18V36C52 41.523 47.523 46 42 46H26L14 55V45.4C12.74 43.36 12 40.96 12 38.4V18Z" fill="#0f172a"/>
-            <circle cx="25" cy="26" r="3.2" fill="#fef08a"/>
-            <circle cx="39" cy="26" r="3.2" fill="#fef08a"/>
-            <path d="M23 34C25.5 37.5 38.5 37.5 41 34" stroke="#5eead4" stroke-width="3.5" stroke-linecap="round"/>
+        <div class="logo-box">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            <path d="M8 10h.01M16 10h.01"></path>
+            <path d="M9.5 13a3.5 3.5 0 0 0 5 0"></path>
           </svg>
         </div>
-        <div class="brand-text">
-          <h1>AmigAPP</h1>
-          <p>Tu espacio seguro entre sesiones</p>
+        <div>
+          <div class="brand-title">AmigAPP</div>
+          <div class="brand-sub">Tu espacio seguro entre sesiones</div>
         </div>
       </div>
 
       <div class="header-actions">
-        <div class="sync-badge" title="Estado de sincronización en la nube">
-          <span id="sync-dot" class="sync-dot"></span>
-          <span id="sync-text">Conectando...</span>
-        </div>
-
-        <button type="button" class="btn-theme theme-toggle-btn" onclick="toggleTheme()" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">🌙</button>
-
-        <button type="button" class="btn-secondary" onclick="exportBackup()" title="Exportar respaldo JSON">Exportar</button>
-        <button type="button" class="btn-secondary" onclick="document.getElementById('import-file').click()" title="Importar respaldo JSON">Importar</button>
-        <input type="file" id="import-file" accept=".json" class="hidden" onchange="importBackup(event)">
-
-        <div class="user-chip">
-          <img id="user-photo" class="user-avatar hidden" alt="Foto de perfil">
-          <div id="user-initials" class="user-initials">U</div>
+        <span id="sync-badge" class="sync-badge">Conectando...</span>
+        <button id="theme-toggle-btn" class="btn-theme" title="Cambiar modo claro/oscuro">🌙</button>
+        <div class="user-pill">
+          <img id="user-avatar" src="" alt="Avatar" class="avatar hidden" />
           <span id="user-name" class="user-name">Usuario</span>
         </div>
-
-        <button type="button" class="btn-secondary" style="color:var(--rose);border-color:rgba(244,63,94,0.4);" onclick="signOutUser()">Cerrar sesión</button>
+        <button id="logout-btn" class="btn-secondary">Salir</button>
       </div>
     </header>
 
     <!-- Next Session Banner -->
-    <section id="next-session-banner" class="session-banner no-print">
+    <section class="session-banner no-print">
       <div class="session-info">
         <div class="session-header-row">
           <span class="session-label">Próxima Sesión</span>
-          <span id="session-countdown-badge" class="session-badge">Sin sesión programada</span>
+          <span id="session-countdown" class="session-badge">Sin programar</span>
         </div>
-        <h2 id="session-summary-title" class="session-title">Aún no tienes una sesión agendada</h2>
-        <p id="session-summary-meta" class="session-meta">Programa tu próxima consulta para llevar el conteo y preparar tu reporte a tiempo.</p>
+        <h3 id="session-title" class="session-title">Aún no tienes una sesión agendada</h3>
+        <p id="session-meta" class="session-meta">Programa tu próxima consulta para llevar el conteo de días y preparar tu reporte.</p>
       </div>
       <div class="session-actions">
-        <button type="button" class="btn-secondary" onclick="openSessionModal()">Editar / Programar</button>
-        <button type="button" id="session-gcal-btn" class="btn-secondary hidden" onclick="addToGoogleCalendar()">Agregar a Google Calendar</button>
-        <button type="button" class="btn-primary" style="padding:8px 14px;font-size:0.82rem;" onclick="switchTab('reporte')">Preparar reporte</button>
+        <button id="edit-session-btn" class="btn-secondary">Programar</button>
+        <a id="gcal-link-btn" class="btn-secondary hidden" target="_blank" rel="noopener">Google Calendar</a>
+        <button id="go-report-btn" class="btn-primary">Preparar reporte</button>
       </div>
     </section>
 
     <!-- Navigation Tabs -->
-    <nav class="tabs no-print" role="tablist">
-      <button type="button" class="tab-btn active" id="tab-btn-registrar" onclick="switchTab('registrar')">Registrar (Hoy)</button>
-      <button type="button" class="tab-btn" id="tab-btn-historial" onclick="switchTab('historial')">Historial</button>
-      <button type="button" class="tab-btn" id="tab-btn-tendencias" onclick="switchTab('tendencias')">Tendencias</button>
-      <button type="button" class="tab-btn" id="tab-btn-reporte" onclick="switchTab('reporte')">Reporte Psicólogo</button>
+    <nav class="tabs no-print">
+      <button class="tab-btn active" data-tab="register">Registrar</button>
+      <button class="tab-btn" data-tab="history">Historial</button>
+      <button class="tab-btn" data-tab="trends">Tendencias</button>
+      <button class="tab-btn" data-tab="report">Reporte Psicólogo</button>
     </nav>
 
-    <!-- TAB 1: REGISTRAR -->
-    <main id="tab-registrar" class="tab-panel">
-      <section class="card">
-        <h2 class="card-title">¿Cómo te sientes ahora?</h2>
-        <p class="card-subtitle">Elige tu estado de ánimo principal, intensidad y escribe lo que tengas en mente.</p>
-
-        <form id="entry-form">
-          <div class="mood-grid">
-            <button type="button" class="mood-btn selected" data-mood="feliz" onclick="selectMood('feliz')">
-              <span class="emoji">😊</span>
-              <span class="label">Feliz</span>
-            </button>
-            <button type="button" class="mood-btn" data-mood="enojado" onclick="selectMood('enojado')">
-              <span class="emoji">😠</span>
-              <span class="label">Enojado</span>
-            </button>
-            <button type="button" class="mood-btn" data-mood="triste" onclick="selectMood('triste')">
-              <span class="emoji">😢</span>
-              <span class="label">Triste</span>
-            </button>
-            <button type="button" class="mood-btn" data-mood="meh" onclick="selectMood('meh')">
-              <span class="emoji">😐</span>
-              <span class="label">Meh</span>
-            </button>
-          </div>
-
-          <div class="form-group">
-            <label class="field-label" for="entry-intensity">
-              <span>Intensidad de la emoción</span>
-              <span class="intensity-value"><span id="intensity-label">5</span> / 10</span>
-            </label>
-            <input type="range" id="entry-intensity" min="1" max="10" value="5" oninput="document.getElementById('intensity-label').textContent = this.value">
-          </div>
-
-          <div class="form-group">
-            <span class="field-label">Contexto / Detonantes (opcional)</span>
-            <div class="tags-wrap" id="tags-container"></div>
-          </div>
-
-          <div class="form-group">
-            <label class="field-label" for="entry-event">¿Qué pasó o qué situación lo desencadenó? (opcional)</label>
-            <input type="text" id="entry-event" placeholder="Ej: Reunión intensa en el trabajo, conversación pendiente...">
-          </div>
-
-          <div class="form-group">
-            <label class="field-label" for="entry-note">Pensamientos / Notas libres</label>
-            <textarea id="entry-note" placeholder="Escribe sin filtro lo que estás pensando o sintiendo en este momento..." required></textarea>
-          </div>
-
-          <div style="display:flex; justify-content:flex-end;">
-            <button type="submit" class="btn-primary" id="save-entry-btn">Guardar registro</button>
-          </div>
-        </form>
-      </section>
-    </main>
-
-    <!-- TAB 2: HISTORIAL -->
-    <main id="tab-historial" class="tab-panel hidden">
-      <section class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-          <div>
-            <h2 class="card-title">Línea de tiempo</h2>
-            <p class="card-subtitle" style="margin-bottom:0;">Revisa, filtra y busca entre tus registros anteriores.</p>
-          </div>
-          <span id="history-count" class="entry-pill">0 registros</span>
+    <!-- TAB: Register -->
+    <section id="tab-register" class="tab-panel active no-print">
+      <div class="card">
+        <h2>¿Cómo te sientes ahora?</h2>
+        <div class="mood-grid">
+          <button type="button" class="mood-btn" data-mood="feliz"><span class="mood-emoji">😊</span><span>Feliz</span></button>
+          <button type="button" class="mood-btn" data-mood="meh"><span class="mood-emoji">😐</span><span>Meh</span></button>
+          <button type="button" class="mood-btn" data-mood="triste"><span class="mood-emoji">😢</span><span>Triste</span></button>
+          <button type="button" class="mood-btn" data-mood="enojado"><span class="mood-emoji">😠</span><span>Enojado</span></button>
         </div>
 
-        <div class="filter-bar">
-          <input type="text" id="history-search" placeholder="Buscar por palabra, evento o detonante..." oninput="renderHistory()">
-          <select id="history-filter" onchange="renderHistory()">
-            <option value="todos">Todas las emociones</option>
-            <option value="feliz">😊 Feliz</option>
-            <option value="enojado">😠 Enojado</option>
-            <option value="triste">😢 Triste</option>
-            <option value="meh">😐 Meh</option>
-          </select>
+        <div class="form-group">
+          <label for="intensity-range">Intensidad: <strong id="intensity-val">5</strong> / 10</label>
+          <input id="intensity-range" type="range" min="1" max="10" value="5" />
         </div>
 
-        <div id="history-list" class="entry-list"></div>
-      </section>
-    </main>
-
-    <!-- TAB 3: TENDENCIAS -->
-    <main id="tab-tendencias" class="tab-panel hidden">
-      <div class="trends-grid">
-        <section class="card">
-          <h2 class="card-title">Distribución de emociones</h2>
-          <p class="card-subtitle">Proporción de tus estados de ánimo registrados.</p>
-          <div class="chart-box">
-            <canvas id="moodPieChart"></canvas>
+        <div class="form-group">
+          <label>Contexto / Detonante</label>
+          <div class="tag-grid" id="tag-selector">
+            <button type="button" class="tag-btn" data-tag="Trabajo">Trabajo</button>
+            <button type="button" class="tag-btn" data-tag="Estudio">Estudio</button>
+            <button type="button" class="tag-btn" data-tag="Pareja">Pareja</button>
+            <button type="button" class="tag-btn" data-tag="Familia">Familia</button>
+            <button type="button" class="tag-btn" data-tag="Salud">Salud</button>
+            <button type="button" class="tag-btn" data-tag="Descanso">Descanso</button>
+            <button type="button" class="tag-btn" data-tag="Otro">Otro</button>
           </div>
-        </section>
+        </div>
 
-        <section class="card">
-          <h2 class="card-title">Detonantes más frecuentes</h2>
-          <p class="card-subtitle">Contextos que más se repiten en tus registros.</p>
-          <div id="triggers-summary" class="triggers-list"></div>
-        </section>
+        <div class="form-group">
+          <label for="note-input">¿Qué pasó o qué estás pensando?</label>
+          <textarea id="note-input" rows="4" placeholder="Escribe libremente lo que sientes..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button id="save-entry-btn" class="btn-primary">Guardar registro</button>
+        </div>
       </div>
+    </section>
 
-      <section class="card" style="margin-top:16px;">
-        <h2 class="card-title">Intensidad promedio en el tiempo</h2>
-        <p class="card-subtitle">Evolución diaria de la intensidad emocional (escala 1–10).</p>
-        <div class="chart-box">
-          <canvas id="intensityLineChart"></canvas>
+    <!-- TAB: History -->
+    <section id="tab-history" class="tab-panel no-print">
+      <div class="card">
+        <div class="history-toolbar">
+          <input id="search-input" type="search" placeholder="Buscar en tus notas..." class="input-field" />
+          <select id="filter-mood" class="input-field">
+            <option value="all">Todos los ánimos</option>
+            <option value="feliz">Feliz</option>
+            <option value="meh">Meh</option>
+            <option value="triste">Triste</option>
+            <option value="enojado">Enojado</option>
+          </select>
+          <button id="export-json-btn" class="btn-secondary">Exportar JSON</button>
+          <label class="btn-secondary file-label">
+            Importar JSON
+            <input id="import-json-input" type="file" accept=".json" hidden />
+          </label>
         </div>
-      </section>
-    </main>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
 
-    <!-- TAB 4: REPORTE PSICÓLOGO -->
-    <main id="tab-reporte" class="tab-panel hidden">
-      <section class="card">
+    <!-- TAB: Trends -->
+    <section id="tab-trends" class="tab-panel no-print">
+      <div class="charts-grid">
+        <div class="card">
+          <h3>Distribución emocional</h3>
+          <div class="chart-box"><canvas id="moodChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Intensidad en el tiempo</h3>
+          <div class="chart-box"><canvas id="intensityChart"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Principales detonantes</h3>
+        <div id="top-triggers" class="triggers-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB: Psychologist Report -->
+    <section id="tab-report" class="tab-panel">
+      <div class="card report-card">
         <div class="report-controls no-print">
-          <div class="ctrl">
-            <label class="field-label" for="report-range">Rango de fechas</label>
-            <select id="report-range" onchange="onReportRangeChange()">
-              <option value="7">Últimos 7 días</option>
-              <option value="30" selected>Últimos 30 días</option>
-              <option value="todo">Todo el historial</option>
-              <option value="custom">Personalizado</option>
-            </select>
-          </div>
-          <div class="ctrl hidden" id="custom-from-wrap">
-            <label class="field-label" for="report-from">Desde</label>
-            <input type="date" id="report-from" onchange="renderReport()">
-          </div>
-          <div class="ctrl hidden" id="custom-to-wrap">
-            <label class="field-label" for="report-to">Hasta</label>
-            <input type="date" id="report-to" onchange="renderReport()">
-          </div>
-          <div style="display:flex; gap:8px; margin-left:auto; flex-wrap:wrap;">
-            <button type="button" class="btn-secondary" onclick="copyReportSummary()">Copiar resumen</button>
-            <button type="button" class="btn-primary" style="padding:9px 16px;font-size:0.84rem;" onclick="window.print()">Imprimir / Guardar PDF</button>
+          <select id="report-range" class="input-field">
+            <option value="7">Últimos 7 días</option>
+            <option value="14">Últimos 14 días</option>
+            <option value="30" selected>Últimos 30 días</option>
+            <option value="all">Todo el historial</option>
+          </select>
+          <div class="report-btns">
+            <button id="copy-report-btn" class="btn-secondary">Copiar resumen</button>
+            <button id="print-report-btn" class="btn-primary">Imprimir / PDF</button>
           </div>
         </div>
 
-        <article class="report-paper" id="report-output"></article>
-      </section>
-    </main>
-
-  </div>
-
-  <!-- Firebase + App Logic -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBGqOla0OF3-Gcnadowisf73Ng66p2higI",
-      authDomain: "amigapp-d1e85.firebaseapp.com",
-      projectId: "amigapp-d1e85",
-      storageBucket: "amigapp-d1e85.firebasestorage.app",
-      messagingSenderId: "174330516022",
-      appId: "1:174330516022:web:7cab20c5e25ebf8973fe97",
-      measurementId: "G-5TWYZQT6Q9"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const googleProvider = new GoogleAuthProvider();
-
-    const MOODS = {
-      feliz: { label: 'Feliz', emoji: '😊', color: '#10b981' },
-      enojado: { label: 'Enojado', emoji: '😠', color: '#f43f5e' },
-      triste: { label: 'Triste', emoji: '😢', color: '#38bdf8' },
-      meh: { label: 'Meh', emoji: '😐', color: '#f59e0b' }
-    };
-
-    const TAG_OPTIONS = ['Trabajo', 'Familia', 'Relación', 'Salud', 'Finanzas', 'Descanso', 'Estudio', 'Social'];
-
-    let currentUser = null;
-    let unsubscribeDoc = null;
-    let entries = [];
-    let nextSession = null;
-    let selectedMood = 'feliz';
-    let selectedTags = new Set();
-    let confirmCallback = null;
-    let moodPieChart = null;
-    let intensityLineChart = null;
-
-    // Theme Management
-    function initTheme() {
-      const saved = localStorage.getItem('amigapp_theme');
-      const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-      const theme = saved || (prefersLight ? 'light' : 'dark');
-      applyTheme(theme, false);
-    }
-
-    function applyTheme(theme, persist = true) {
-      if (theme === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-      } else {
-        document.documentElement.removeAttribute('data-theme');
-      }
-      const icon = theme === 'light' ? '🌙' : '☀️';
-      const label = theme === 'light' ? 'Activar modo oscuro' : 'Activar modo claro';
-      document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
-        btn.textContent = icon;
-        btn.title = label;
-        btn.setAttribute('aria-label', label);
-      });
-      if (persist) localStorage.setItem('amigapp_theme', theme);
-      if (document.getElementById('tab-tendencias') && !document.getElementById('tab-tendencias').classList.contains('hidden')) {
-        renderCharts();
-      }
-    }
-
-    function toggleTheme() {
-      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-      applyTheme(isLight ? 'dark' : 'light', true);
-    }
-
-    function getThemeColors() {
-      const styles = getComputedStyle(document.documentElement);
-      return {
-        grid: styles.getPropertyValue('--chart-grid').trim() || 'rgba(51,65,85,0.4)',
-        text: styles.getPropertyValue('--chart-text').trim() || '#94a3b8',
-        legend: styles.getPropertyValue('--chart-legend').trim() || '#cbd5e1',
-        border: styles.getPropertyValue('--chart-border').trim() || '#1e293b'
-      };
-    }
-
-    // Toast
-    function showToast(msg, isError = false) {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      el.className = 'toast' + (isError ? ' error' : '');
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-6px)';
-        setTimeout(() => el.remove(), 300);
-      }, 2800);
-    }
-
-    // Confirm Modal
-    function openConfirmModal(title, message, onConfirm) {
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-message').textContent = message;
-      confirmCallback = onConfirm;
-      document.getElementById('confirm-modal').classList.add('open');
-    }
-
-    function closeConfirmModal() {
-      document.getElementById('confirm-modal').classList.remove('open');
-      confirmCallback = null;
-    }
-
-    document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
-    document.getElementById('modal-confirm').addEventListener('click', () => {
-      if (typeof confirmCallback === 'function') confirmCallback();
-      closeConfirmModal();
-    });
-
-    // Sync Badge
-    function setSyncStatus(state, text) {
-      const dot = document.getElementById('sync-dot');
-      const label = document.getElementById('sync-text');
-      dot.className = 'sync-dot' + (state === 'synced' ? ' synced' : state === 'error' ? ' error' : '');
-      label.textContent = text;
-    }
-
-    // Auth
-    async function signInWithGoogle() {
-      const btn = document.getElementById('google-signin-btn');
-      const errBox = document.getElementById('login-error');
-      errBox.classList.add('hidden');
-      btn.disabled = true;
-
-      try {
-        await signInWithPopup(auth, googleProvider);
-      } catch (err) {
-        console.error('Google Sign-In error:', err);
-        let msg = 'No se pudo iniciar sesión con Google. Inténtalo nuevamente.';
-        if (err.code === 'auth/popup-blocked') {
-          msg = 'Tu navegador bloqueó la ventana emergente. Permite los popups para este sitio y reintenta.';
-        } else if (err.code === 'auth/popup-closed-by-user') {
-          msg = 'Cerraste la ventana de inicio de sesión antes de completar el acceso.';
-        } else if (err.code === 'auth/unauthorized-domain') {
-          msg = 'Este dominio aún no está autorizado en Firebase Authentication (Configuración → Dominios autorizados).';
-        }
-        errBox.textContent = msg;
-        errBox.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function signOutUser() {
-      try {
-        if (unsubscribeDoc) {
-          unsubscribeDoc();
-          unsubscribeDoc = null;
-        }
-        await signOut(auth);
-        showToast('Sesión cerrada');
-      } catch (err) {
-        console.error('Sign out error:', err);
-        showToast('Error al cerrar sesión', true);
-      }
-    }
-
-    function updateUserUI(user) {
-      const name = user.displayName || user.email || 'Usuario';
-      document.getElementById('user-name').textContent = name;
-      const photoEl = document.getElementById('user-photo');
-      const initEl = document.getElementById('user-initials');
-      if (user.photoURL) {
-        photoEl.src = user.photoURL;
-        photoEl.classList.remove('hidden');
-        initEl.classList.add('hidden');
-      } else {
-        photoEl.classList.add('hidden');
-        initEl.classList.remove('hidden');
-        initEl.textContent = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'U';
-      }
-    }
-
-    // Firestore Sync (users/{uid}/data/amigapp)
-    function subscribeUserData(uid) {
-      if (unsubscribeDoc) unsubscribeDoc();
-      const docRef = doc(db, 'users', uid, 'data', 'amigapp');
-      setSyncStatus('syncing', 'Conectando...');
-
-      unsubscribeDoc = onSnapshot(
-        docRef,
-        (snap) => {
-          const data = snap.exists() ? snap.data() : {};
-          entries = Array.isArray(data.entries) ? data.entries : [];
-          nextSession = data.nextSession || null;
-          renderNextSession();
-          renderHistory();
-          if (!document.getElementById('tab-tendencias').classList.contains('hidden')) renderCharts();
-          if (!document.getElementById('tab-reporte').classList.contains('hidden')) renderReport();
-          setSyncStatus('synced', 'Sincronizado');
-        },
-        (err) => {
-          console.error('Firestore onSnapshot error:', err);
-          setSyncStatus('error', 'Error sync');
-          showToast('Error sincronizando con la nube', true);
-        }
-      );
-    }
-
-    async function saveAppDocToCloud() {
-      if (!currentUser) return;
-      try {
-        setSyncStatus('syncing', 'Guardando...');
-        const docRef = doc(db, 'users', currentUser.uid, 'data', 'amigapp');
-        await setDoc(docRef, {
-          entries,
-          nextSession,
-          updatedAt: new Date().toISOString()
-        });
-        setSyncStatus('synced', 'Sincronizado');
-      } catch (err) {
-        console.error('Firestore setDoc error:', err);
-        setSyncStatus('error', 'Error al guardar');
-        showToast('No se pudo guardar en la nube', true);
-      }
-    }
-
-    // Next Session Banner & Modal
-    function renderNextSession() {
-      const badgeEl = document.getElementById('session-countdown-badge');
-      const titleEl = document.getElementById('session-summary-title');
-      const metaEl = document.getElementById('session-summary-meta');
-      const gcalBtn = document.getElementById('session-gcal-btn');
-
-      if (!nextSession || !nextSession.date || !nextSession.time) {
-        badgeEl.textContent = 'Sin sesión programada';
-        titleEl.textContent = 'Aún no tienes una sesión agendada';
-        metaEl.textContent = 'Programa tu próxima consulta para llevar el conteo y preparar tu reporte a tiempo.';
-        gcalBtn.classList.add('hidden');
-        return;
-      }
-
-      const [year, month, day] = nextSession.date.split('-').map(Number);
-      const [hour, minute] = nextSession.time.split(':').map(Number);
-      const sessionDateObj = new Date(year, month - 1, day, hour, minute);
-
-      const now = new Date();
-      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const sessionMidnight = new Date(year, month - 1, day);
-      const diffDays = Math.round((sessionMidnight - todayMidnight) / 86400000);
-
-      if (diffDays === 0) badgeEl.textContent = 'Hoy';
-      else if (diffDays === 1) badgeEl.textContent = 'Mañana';
-      else if (diffDays > 1) badgeEl.textContent = `En ${diffDays} días`;
-      else if (diffDays === -1) badgeEl.textContent = 'Fue ayer';
-      else badgeEl.textContent = `Hace ${Math.abs(diffDays)} días`;
-
-      const dateFormatted = sessionDateObj.toLocaleDateString('es-CL', {
-        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-      });
-      const capDate = dateFormatted.charAt(0).toUpperCase() + dateFormatted.slice(1);
-      const modeLabel = nextSession.mode === 'presencial' ? 'Presencial' : 'Online';
-
-      titleEl.textContent = `${capDate} · ${nextSession.time} hrs (${modeLabel})`;
-
-      const parts = [];
-      if (nextSession.link) {
-        const trimmed = nextSession.link.trim();
-        if (/^https?:\/\//i.test(trimmed)) {
-          parts.push(`<a href="${escapeHtml(trimmed)}" target="_blank" rel="noopener noreferrer" class="session-link">Abrir enlace de la sesión</a>`);
-        } else {
-          parts.push(`<span>Ubicación: ${escapeHtml(trimmed)}</span>`);
-        }
-      }
-      if (nextSession.focus) {
-        parts.push(`<span>Foco: ${escapeHtml(nextSession.focus)}</span>`);
-      }
-      metaEl.innerHTML = parts.length ? parts.join(' · ') : 'Listo para tu próxima sesión.';
-      gcalBtn.classList.remove('hidden');
-    }
-
-    function openSessionModal() {
-      const dateInput = document.getElementById('session-date');
-      const timeInput = document.getElementById('session-time');
-      const modeInput = document.getElementById('session-mode');
-      const linkInput = document.getElementById('session-link');
-      const focusInput = document.getElementById('session-focus');
-      const clearBtn = document.getElementById('session-clear-btn');
-
-      if (nextSession && nextSession.date) {
-        dateInput.value = nextSession.date;
-        timeInput.value = nextSession.time || '10:00';
-        modeInput.value = nextSession.mode || 'online';
-        linkInput.value = nextSession.link || '';
-        focusInput.value = nextSession.focus || '';
-        clearBtn.style.visibility = 'visible';
-      } else {
-        dateInput.value = new Date().toISOString().slice(0, 10);
-        timeInput.value = '10:00';
-        modeInput.value = 'online';
-        linkInput.value = '';
-        focusInput.value = '';
-        clearBtn.style.visibility = 'hidden';
-      }
-      onSessionModeChange();
-      document.getElementById('session-modal').classList.add('open');
-    }
-
-    function closeSessionModal() {
-      document.getElementById('session-modal').classList.remove('open');
-    }
-
-    function onSessionModeChange() {
-      const mode = document.getElementById('session-mode').value;
-      const linkInput = document.getElementById('session-link');
-      linkInput.placeholder = mode === 'presencial'
-        ? 'Dirección de la consulta (opcional)'
-        : 'https://meet.google.com/... (opcional)';
-    }
-
-    document.getElementById('session-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-      nextSession = {
-        date: document.getElementById('session-date').value,
-        time: document.getElementById('session-time').value,
-        mode: document.getElementById('session-mode').value,
-        link: document.getElementById('session-link').value.trim(),
-        focus: document.getElementById('session-focus').value.trim()
-      };
-      closeSessionModal();
-      renderNextSession();
-      await saveAppDocToCloud();
-      showToast('Próxima sesión guardada');
-    });
-
-    async function clearNextSession() {
-      nextSession = null;
-      closeSessionModal();
-      renderNextSession();
-      await saveAppDocToCloud();
-      showToast('Sesión eliminada');
-    }
-
-    function addToGoogleCalendar() {
-      if (!nextSession || !nextSession.date || !nextSession.time) return;
-      const [y, m, d] = nextSession.date.split('-').map(Number);
-      const [hh, mm] = nextSession.time.split(':').map(Number);
-      const start = new Date(y, m - 1, d, hh, mm);
-      const end = new Date(start.getTime() + 60 * 60 * 1000);
-      const fmt = (dt) => dt.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-
-      const details = [
-        `Modalidad: ${nextSession.mode === 'presencial' ? 'Presencial' : 'Online'}`,
-        nextSession.focus ? `Foco: ${nextSession.focus}` : '',
-        nextSession.link ? `Enlace/Dirección: ${nextSession.link}` : '',
-        'Registrado en AmigAPP'
-      ].filter(Boolean).join('\n');
-
-      const url = new URL('https://calendar.google.com/calendar/render');
-      url.searchParams.set('action', 'TEMPLATE');
-      url.searchParams.set('text', 'Sesión de Psicología (AmigAPP)');
-      url.searchParams.set('dates', `${fmt(start)}/${fmt(end)}`);
-      url.searchParams.set('details', details);
-      if (nextSession.link) url.searchParams.set('location', nextSession.link);
-
-      window.open(url.toString(), '_blank', 'noopener,noreferrer');
-    }
-
-    // Tabs
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + tabId).classList.remove('hidden');
-      document.getElementById('tab-btn-' + tabId).classList.add('active');
-      if (tabId === 'tendencias') renderCharts();
-      if (tabId === 'reporte') renderReport();
-    }
-
-    // Mood & Tags
-    function selectMood(mood) {
-      selectedMood = mood;
-      document.querySelectorAll('.mood-btn').forEach(btn => {
-        btn.classList.toggle('selected', btn.dataset.mood === mood);
-      });
-    }
-
-    function renderTagOptions() {
-      const container = document.getElementById('tags-container');
-      container.innerHTML = TAG_OPTIONS.map(tag => `
-        <button type="button" class="tag-btn ${selectedTags.has(tag) ? 'selected' : ''}" onclick="toggleTag('${tag}')">${tag}</button>
-      `).join('');
-    }
-
-    function toggleTag(tag) {
-      if (selectedTags.has(tag)) selectedTags.delete(tag);
-      else selectedTags.add(tag);
-      renderTagOptions();
-    }
-
-    // Submit New Entry
-    document.getElementById('entry-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-
-      const note = document.getElementById('entry-note').value.trim();
-      if (!note) return;
-
-      const newEntry = {
-        id: Date.now(),
-        createdAt: new Date().toISOString(),
-        mood: selectedMood,
-        intensity: Number(document.getElementById('entry-intensity').value) || 5,
-        tags: Array.from(selectedTags),
-        event: document.getElementById('entry-event').value.trim(),
-        note
-      };
-
-      entries = [newEntry, ...entries];
-
-      document.getElementById('entry-event').value = '';
-      document.getElementById('entry-note').value = '';
-      document.getElementById('entry-intensity').value = '5';
-      document.getElementById('intensity-label').textContent = '5';
-      selectedTags.clear();
-      renderTagOptions();
-
-      renderHistory();
-      await saveAppDocToCloud();
-      showToast('Registro guardado en tu nube');
-    });
-
-    // Delete Entry
-    function requestDeleteEntry(id) {
-      openConfirmModal(
-        'Eliminar registro',
-        '¿Seguro que deseas eliminar esta entrada de tu bitácora emocional? Esta acción no se puede deshacer.',
-        async () => {
-          entries = entries.filter(item => String(item.id) !== String(id));
-          renderHistory();
-          if (!document.getElementById('tab-tendencias').classList.contains('hidden')) renderCharts();
-          if (!document.getElementById('tab-reporte').classList.contains('hidden')) renderReport();
-          await saveAppDocToCloud();
-          showToast('Registro eliminado');
-        }
-      );
-    }
-
-    // Helpers
-    function formatDateLong(iso) {
-      const d = new Date(iso);
-      return d.toLocaleDateString('es-CL', {
-        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
-        hour: '2-digit', minute: '2-digit'
-      });
-    }
-
-    function formatDateShort(iso) {
-      const d = new Date(iso);
-      return d.toLocaleDateString('es-CL', { day: 'numeric', month: 'short' });
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    // History Render
-    function renderHistory() {
-      const search = (document.getElementById('history-search').value || '').toLowerCase().trim();
-      const filter = document.getElementById('history-filter').value;
-      const listEl = document.getElementById('history-list');
-
-      const sorted = [...entries].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      const filtered = sorted.filter(item => {
-        if (filter !== 'todos' && item.mood !== filter) return false;
-        if (!search) return true;
-        const haystack = [
-          item.event || '',
-          item.note || '',
-          (item.tags || []).join(' '),
-          MOODS[item.mood]?.label || ''
-        ].join(' ').toLowerCase();
-        return haystack.includes(search);
-      });
-
-      document.getElementById('history-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'registro' : 'registros'}`;
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty-state">No hay registros que coincidan con tu filtro. ¡Anímate a escribir cómo te sientes hoy!</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(item => {
-        const m = MOODS[item.mood] || MOODS.meh;
-        const tagsHtml = (item.tags || []).map(t => `<span class="entry-tag">${escapeHtml(t)}</span>`).join('');
-        return `
-          <article class="entry-card">
-            <div class="entry-head">
-              <div class="entry-mood">
-                <span>${m.emoji}</span>
-                <span>${m.label}</span>
-                <span class="entry-pill">Intensidad ${item.intensity}/10</span>
-              </div>
-              <button type="button" class="btn-icon-del" onclick="requestDeleteEntry('${item.id}')">Eliminar</button>
-            </div>
-            <div class="entry-date">${formatDateLong(item.createdAt)}</div>
-            ${item.event ? `<div class="entry-event">Situación: ${escapeHtml(item.event)}</div>` : ''}
-            <p class="entry-note">${escapeHtml(item.note)}</p>
-            ${tagsHtml ? `<div class="entry-tags">${tagsHtml}</div>` : ''}
-          </article>
-        `;
-      }).join('');
-    }
-
-    // Charts Render
-    function renderCharts() {
-      const themeColors = getThemeColors();
-      const counts = { feliz: 0, enojado: 0, triste: 0, meh: 0 };
-      const tagCounts = {};
-      const byDay = {};
-
-      entries.forEach(item => {
-        if (counts[item.mood] !== undefined) counts[item.mood]++;
-        (item.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
-        const dayKey = item.createdAt.slice(0, 10);
-        if (!byDay[dayKey]) byDay[dayKey] = [];
-        byDay[dayKey].push(Number(item.intensity) || 0);
-      });
-
-      const pieCtx = document.getElementById('moodPieChart').getContext('2d');
-      if (moodPieChart) moodPieChart.destroy();
-      moodPieChart = new Chart(pieCtx, {
-        type: 'doughnut',
-        data: {
-          labels: Object.values(MOODS).map(m => `${m.emoji} ${m.label}`),
-          datasets: [{
-            data: [counts.feliz, counts.enojado, counts.triste, counts.meh],
-            backgroundColor: [MOODS.feliz.color, MOODS.enojado.color, MOODS.triste.color, MOODS.meh.color],
-            borderColor: themeColors.border,
-            borderWidth: 2
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'bottom', labels: { color: themeColors.legend, font: { family: 'Inter', size: 12 } } }
-          }
-        }
-      });
-
-      const triggersEl = document.getElementById('triggers-summary');
-      const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
-      if (sortedTags.length === 0) {
-        triggersEl.innerHTML = `<div class="empty-state" style="padding:20px 0;">Aún no has marcado detonantes en tus registros.</div>`;
-      } else {
-        const maxVal = sortedTags[0][1];
-        triggersEl.innerHTML = sortedTags.slice(0, 6).map(([tag, count]) => `
-          <div>
-            <div class="trigger-row-head"><span>${escapeHtml(tag)}</span><strong>${count} ${count === 1 ? 'vez' : 'veces'}</strong></div>
-            <div class="trigger-track"><div class="trigger-fill" style="width:${Math.round((count / maxVal) * 100)}%;"></div></div>
-          </div>
-        `).join('');
-      }
-
-      const dayKeys = Object.keys(byDay).sort();
-      const lineLabels = dayKeys.map(k => formatDateShort(k + 'T12:00:00'));
-      const lineData = dayKeys.map(k => {
-        const arr = byDay[k];
-        return Number((arr.reduce((s, v) => s + v, 0) / arr.length).toFixed(1));
-      });
-
-      const lineCtx = document.getElementById('intensityLineChart').getContext('2d');
-      if (intensityLineChart) intensityLineChart.destroy();
-      intensityLineChart = new Chart(lineCtx, {
-        type: 'line',
-        data: {
-          labels: lineLabels,
-          datasets: [{
-            label: 'Intensidad promedio (1–10)',
-            data: lineData,
-            borderColor: '#14b8a6',
-            backgroundColor: 'rgba(20, 184, 166, 0.16)',
-            tension: 0.3,
-            fill: true,
-            borderWidth: 2.5,
-            pointRadius: 4
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: { min: 0, max: 10, ticks: { color: themeColors.text }, grid: { color: themeColors.grid } },
-            x: { ticks: { color: themeColors.text }, grid: { color: themeColors.grid } }
-          },
-          plugins: {
-            legend: { labels: { color: themeColors.legend, font: { family: 'Inter', size: 12 } } }
-          }
-        }
-      });
-    }
-
-    // Report
-    function onReportRangeChange() {
-      const range = document.getElementById('report-range').value;
-      const isCustom = range === 'custom';
-      document.getElementById('custom-from-wrap').classList.toggle('hidden', !isCustom);
-      document.getElementById('custom-to-wrap').classList.toggle('hidden', !isCustom);
-      renderReport();
-    }
-
-    function getFilteredReportEntries() {
-      const range = document.getElementById('report-range').value;
-      const now = new Date();
-      let fromDate = null;
-      let toDate = null;
-
-      if (range === '7' || range === '30') {
-        fromDate = new Date(now);
-        fromDate.setDate(now.getDate() - Number(range));
-        fromDate.setHours(0, 0, 0, 0);
-      } else if (range === 'custom') {
-        const fVal = document.getElementById('report-from').value;
-        const tVal = document.getElementById('report-to').value;
-        if (fVal) fromDate = new Date(fVal + 'T00:00:00');
-        if (tVal) toDate = new Date(tVal + 'T23:59:59');
-      }
-
-      return [...entries]
-        .filter(item => {
-          const d = new Date(item.createdAt);
-          if (fromDate && d < fromDate) return false;
-          if (toDate && d > toDate) return false;
-          return true;
-        })
-        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-    }
-
-    function renderReport() {
-      const data = getFilteredReportEntries();
-      const output = document.getElementById('report-output');
-      const rangeText = {
-        '7': 'Últimos 7 días',
-        '30': 'Últimos 30 días',
-        'todo': 'Todo el historial',
-        'custom': 'Rango personalizado'
-      }[document.getElementById('report-range').value];
-
-      const genDate = new Date().toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
-      const userLabel = currentUser ? (currentUser.displayName || currentUser.email) : 'Paciente';
-
-      if (data.length === 0) {
-        output.innerHTML = `
+        <div id="report-content" class="report-print-area">
           <div class="report-header">
             <h2>AmigAPP — Reporte de Seguimiento Emocional</h2>
-            <p>Paciente: ${escapeHtml(userLabel)} · Periodo: ${rangeText} · Generado el ${genDate}</p>
+            <p id="report-meta"></p>
           </div>
-          <p style="color:#475569;">No hay registros en el periodo seleccionado.</p>
-        `;
-        return;
-      }
-
-      const counts = { feliz: 0, enojado: 0, triste: 0, meh: 0 };
-      const tagCounts = {};
-      let sumIntensity = 0;
-
-      data.forEach(item => {
-        if (counts[item.mood] !== undefined) counts[item.mood]++;
-        sumIntensity += Number(item.intensity) || 0;
-        (item.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
-      });
-
-      const avgIntensity = (sumIntensity / data.length).toFixed(1);
-      const topMoodKey = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
-      const topTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
-
-      const distRows = Object.entries(MOODS).map(([k, m]) => {
-        const pct = Math.round((counts[k] / data.length) * 100);
-        return `<tr><td>${m.emoji} ${m.label}</td><td>${counts[k]}</td><td>${pct}%</td></tr>`;
-      }).join('');
-
-      const entryRows = data.map(item => {
-        const m = MOODS[item.mood] || MOODS.meh;
-        const tags = (item.tags || []).join(', ') || '—';
-        return `
-          <tr>
-            <td style="white-space:nowrap;">${formatDateShort(item.createdAt)}</td>
-            <td>${m.emoji} ${m.label} (${item.intensity}/10)</td>
-            <td>${escapeHtml(tags)}</td>
-            <td>${item.event ? `<strong>${escapeHtml(item.event)}:</strong> ` : ''}${escapeHtml(item.note)}</td>
-          </tr>
-        `;
-      }).join('');
-
-      output.innerHTML = `
-        <div class="report-header">
-          <h2>AmigAPP — Reporte de Seguimiento Emocional</h2>
-          <p>Paciente: ${escapeHtml(userLabel)} · Periodo: ${rangeText} · Generado el ${genDate}</p>
+          <div id="report-stats" class="report-stats"></div>
+          <h3>Registros destacados del período</h3>
+          <div id="report-entries"></div>
         </div>
+      </div>
+    </section>
+  </div>
 
-        <div class="report-kpis">
-          <div class="report-kpi"><span>Total registros</span><strong>${data.length}</strong></div>
-          <div class="report-kpi"><span>Intensidad promedio</span><strong>${avgIntensity} / 10</strong></div>
-          <div class="report-kpi"><span>Emoción predominante</span><strong>${MOODS[topMoodKey].emoji} ${MOODS[topMoodKey].label}</strong></div>
+  <!-- ================= MODAL: CONFIRM DELETE ================= -->
+  <div id="confirm-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h3>¿Confirmar acción?</h3>
+      <p id="confirm-message">Esta acción no se puede deshacer.</p>
+      <div class="modal-actions">
+        <button id="confirm-cancel-btn" class="btn-secondary">Cancelar</button>
+        <button id="confirm-ok-btn" class="btn-danger">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: NEXT SESSION ================= -->
+  <div id="session-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h3>Programar próxima sesión</h3>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="session-date-input">Fecha</label>
+          <input id="session-date-input" type="date" class="input-field" />
         </div>
-
-        <div class="report-section">
-          <h3>Distribución de estados de ánimo</h3>
-          <table class="report-table">
-            <thead><tr><th>Emoción</th><th>Registros</th><th>Porcentaje</th></tr></thead>
-            <tbody>${distRows}</tbody>
-          </table>
+        <div class="form-group">
+          <label for="session-time-input">Hora</label>
+          <input id="session-time-input" type="time" class="input-field" />
         </div>
+      </div>
+      <div class="form-group">
+        <label for="session-mode-input">Modalidad</label>
+        <select id="session-mode-input" class="input-field">
+          <option value="online">Online (Meet / Zoom)</option>
+          <option value="presencial">Presencial</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="session-link-input">Enlace o dirección (opcional)</label>
+        <input id="session-link-input" type="text" class="input-field" placeholder="https://meet.google.com/..." />
+      </div>
+      <div class="form-group">
+        <label for="session-note-input">Enfoque de la sesión (opcional)</label>
+        <input id="session-note-input" type="text" class="input-field" placeholder="Ej: Revisar detonantes laborales" />
+      </div>
+      <div class="modal-actions">
+        <button id="session-clear-btn" class="btn-danger">Quitar</button>
+        <button id="session-cancel-btn" class="btn-secondary">Cancelar</button>
+        <button id="session-save-btn" class="btn-primary">Guardar</button>
+      </div>
+    </div>
+  </div>
 
-        <div class="report-section">
-          <h3>Detonantes recurrentes</h3>
-          <p style="font-size:0.86rem; color:#334155;">
-            ${topTags.length ? topTags.map(([t, c]) => `${escapeHtml(t)} (${c})`).join(' · ') : 'No se registraron detonantes específicos.'}
-          </p>
-        </div>
+  <div id="toast" class="toast hidden"></div>
 
-        <div class="report-section">
-          <h3>Registro cronológico de pensamientos clave</h3>
-          <table class="report-table">
-            <thead><tr><th>Fecha</th><th>Estado</th><th>Detonantes</th><th>Situación / Pensamientos</th></tr></thead>
-            <tbody>${entryRows}</tbody>
-          </table>
-        </div>
-      `;
-    }
-
-    function copyReportSummary() {
-      const data = getFilteredReportEntries();
-      if (data.length === 0) {
-        showToast('No hay registros para copiar', true);
-        return;
-      }
-      const avg = (data.reduce((s, i) => s + (Number(i.intensity) || 0), 0) / data.length).toFixed(1);
-      const lines = [
-        'AmigAPP — Reporte de Seguimiento Emocional',
-        `Total de registros: ${data.length} | Intensidad promedio: ${avg}/10`,
-        '---'
-      ];
-      data.forEach(item => {
-        const m = MOODS[item.mood] || MOODS.meh;
-        const tags = (item.tags || []).length ? ` [${item.tags.join(', ')}]` : '';
-        lines.push(`${formatDateShort(item.createdAt)} | ${m.label} (${item.intensity}/10)${tags}: ${item.event ? item.event + ' — ' : ''}${item.note}`);
-      });
-
-      const ta = document.createElement('textarea');
-      ta.value = lines.join('\n');
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Resumen copiado al portapapeles');
-      } catch {
-        showToast('No se pudo copiar el texto', true);
-      }
-      ta.remove();
-    }
-
-    // Export / Import JSON
-    function exportBackup() {
-      const payload = {
-        app: 'AmigAPP',
-        exportedAt: new Date().toISOString(),
-        nextSession,
-        entries
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `amigapp-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Respaldo JSON descargado');
-    }
-
-    function importBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          const importedEntries = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.entries) ? parsed.entries : null);
-          if (!importedEntries) throw new Error('Formato inválido');
-          const existingIds = new Set(entries.map(i => String(i.id)));
-          const merged = [...entries];
-          importedEntries.forEach(item => {
-            if (item && item.createdAt && item.mood && !existingIds.has(String(item.id))) {
-              merged.push(item);
-            }
-          });
-          entries = merged;
-          if (!nextSession && parsed.nextSession) nextSession = parsed.nextSession;
-          renderNextSession();
-          renderHistory();
-          await saveAppDocToCloud();
-          showToast('Respaldo importado y sincronizado');
-        } catch {
-          showToast('El archivo JSON no es válido', true);
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // Expose functions to global scope for inline handlers
-    window.signInWithGoogle = signInWithGoogle;
-    window.signOutUser = signOutUser;
-    window.switchTab = switchTab;
-    window.selectMood = selectMood;
-    window.toggleTag = toggleTag;
-    window.requestDeleteEntry = requestDeleteEntry;
-    window.onReportRangeChange = onReportRangeChange;
-    window.renderReport = renderReport;
-    window.copyReportSummary = copyReportSummary;
-    window.exportBackup = exportBackup;
-    window.importBackup = importBackup;
-    window.toggleTheme = toggleTheme;
-    window.openSessionModal = openSessionModal;
-    window.closeSessionModal = closeSessionModal;
-    window.onSessionModeChange = onSessionModeChange;
-    window.clearNextSession = clearNextSession;
-    window.addToGoogleCalendar = addToGoogleCalendar;
-
-    // Init Theme, UI & Auth listener
-    initTheme();
-    renderTagOptions();
-    renderNextSession();
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      const loginEl = document.getElementById('login-screen');
-      const appEl = document.getElementById('app-container');
-
-      if (user) {
-        loginEl.classList.add('hidden');
-        appEl.classList.remove('hidden');
-        updateUserUI(user);
-        subscribeUserData(user.uid);
-      } else {
-        if (unsubscribeDoc) {
-          unsubscribeDoc();
-          unsubscribeDoc = null;
-        }
-        entries = [];
-        nextSession = null;
-        appEl.classList.add('hidden');
-        loginEl.classList.remove('hidden');
-      }
-    });
-  </script>
+  <!-- Entry Module -->
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>
