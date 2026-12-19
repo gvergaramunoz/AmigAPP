@@ -17,6 +17,68 @@ function setSyncStatus(text) {
   if (badge) badge.textContent = text;
 }
 
+function getEffectiveName() {
+  return state.profile?.nickname?.trim() || state.user?.displayName || state.user?.email || "Usuario";
+}
+
+// Navigation helper (sincroniza pestañas desktop + menú ☰)
+function switchTab(tabName) {
+  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+  document.querySelectorAll(".drawer-item[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+  const target = $(`tab-${tabName}`);
+  if (target) target.classList.add("active");
+
+  if (tabName === "trends") renderCharts(state.entries);
+  if (tabName === "report") renderReport(state.entries, $("report-range").value, getEffectiveName());
+  if (tabName === "profile") renderProfile();
+  closeDrawer();
+}
+
+// Drawer open/close
+function openDrawer() {
+  $("drawer").classList.add("open");
+  $("drawer-overlay").classList.add("open");
+}
+function closeDrawer() {
+  $("drawer").classList.remove("open");
+  $("drawer-overlay").classList.remove("open");
+}
+
+function renderProfile() {
+  if (!state.user) return;
+  const effectiveName = getEffectiveName();
+  $("profile-display-name").textContent = effectiveName;
+  $("profile-email").textContent = state.user.email || "";
+  $("drawer-name").textContent = effectiveName;
+  $("drawer-email").textContent = state.user.email || "";
+
+  if (state.user.photoURL) {
+    $("profile-avatar").src = state.user.photoURL;
+    $("profile-avatar").classList.remove("hidden");
+    $("drawer-avatar").src = state.user.photoURL;
+    $("drawer-avatar").classList.remove("hidden");
+  }
+
+  $("profile-nickname").value = state.profile?.nickname || "";
+  $("profile-psychologist").value = state.profile?.psychologist || "";
+
+  // KPIs
+  $("profile-stat-total").textContent = state.entries.length;
+
+  const counts = {};
+  state.entries.forEach((e) => { counts[e.mood] = (counts[e.mood] || 0) + 1; });
+  const topKey = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
+  $("profile-stat-mood").textContent = topKey ? `${MOOD_META[topKey].emoji} ${MOOD_META[topKey].label}` : "—";
+
+  if (state.entries.length) {
+    const latest = [...state.entries].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
+    $("profile-stat-last").textContent = new Date(latest.createdAt).toLocaleDateString("es-CL", { day: "2-digit", month: "short" });
+  } else {
+    $("profile-stat-last").textContent = "—";
+  }
+}
+
 function renderHistory() {
   const q = $("search-input").value.toLowerCase();
   const fMood = $("filter-mood").value;
@@ -80,28 +142,68 @@ function renderSession() {
 }
 
 function renderAll() {
+  renderProfile();
   renderHistory();
   renderSession();
   renderCharts(state.entries);
-  renderReport(state.entries, $("report-range").value, state.user?.displayName);
+  renderReport(state.entries, $("report-range").value, getEffectiveName());
 }
 
 async function persist() {
   if (!state.user) return;
   setSyncStatus("Guardando...");
-  await saveUserData(state.user.uid, { entries: state.entries, nextSession: state.nextSession });
+  await saveUserData(state.user.uid, {
+    entries: state.entries,
+    nextSession: state.nextSession,
+    profile: state.profile || {}
+  });
   setSyncStatus("Sincronizado");
 }
 
-// Theme initialization & toggles
+function toggleTheme() {
+  const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  applyTheme(next);
+  renderCharts(state.entries);
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify({ entries: state.entries, nextSession: state.nextSession, profile: state.profile }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `amigapp-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+}
+
+function openSessionModal() {
+  const s = state.nextSession || {};
+  $("session-date-input").value = s.date || "";
+  $("session-time-input").value = s.time || "";
+  $("session-mode-input").value = s.mode || "online";
+  $("session-link-input").value = s.link || "";
+  $("session-note-input").value = s.note || "";
+  $("session-modal").classList.add("open");
+}
+
+// Theme init
 applyTheme(loadLocalTheme());
-["theme-toggle-btn", "login-theme-btn"].forEach((id) => {
-  $(id).addEventListener("click", () => {
-    const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-    applyTheme(next);
-    renderCharts(state.entries);
-  });
+["theme-toggle-btn", "login-theme-btn", "profile-theme-btn"].forEach((id) => {
+  const el = $(id);
+  if (el) el.addEventListener("click", toggleTheme);
 });
+
+// Drawer listeners
+$("menu-open-btn").addEventListener("click", openDrawer);
+$("drawer-close-btn").addEventListener("click", closeDrawer);
+$("drawer-overlay").addEventListener("click", closeDrawer);
+$("drawer-session-btn").addEventListener("click", () => { closeDrawer(); openSessionModal(); });
+$("drawer-export-btn").addEventListener("click", () => { closeDrawer(); exportBackup(); });
+$("drawer-logout-btn").addEventListener("click", async () => { closeDrawer(); if (state.unsubscribe) state.unsubscribe(); await logoutUser(); });
+
+// Navigation listeners
+document.querySelectorAll(".tab-btn, .drawer-item[data-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+$("go-report-btn").addEventListener("click", () => switchTab("report"));
 
 // Auth listeners
 $("google-login-btn").addEventListener("click", async () => {
@@ -128,8 +230,6 @@ watchAuth((user) => {
   }
   $("login-screen").classList.add("hidden");
   $("app-shell").classList.remove("hidden");
-  $("user-name").textContent = user.displayName || user.email;
-  if (user.photoURL) { $("user-avatar").src = user.photoURL; $("user-avatar").classList.remove("hidden"); }
 
   setSyncStatus("Conectando...");
   state.unsubscribe = subscribeUserData(
@@ -137,6 +237,7 @@ watchAuth((user) => {
     (data) => {
       state.entries = Array.isArray(data.entries) ? data.entries : [];
       state.nextSession = data.nextSession || null;
+      state.profile = data.profile || {};
       setSyncStatus("Sincronizado");
       renderAll();
     },
@@ -147,21 +248,18 @@ watchAuth((user) => {
   );
 });
 
-// Tabs
-document.querySelectorAll(".tab-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-    btn.classList.add("active");
-    $(`tab-${btn.dataset.tab}`).classList.add("active");
-    if (btn.dataset.tab === "trends") renderCharts(state.entries);
-    if (btn.dataset.tab === "report") renderReport(state.entries, $("report-range").value, state.user?.displayName);
-  });
+// Profile save
+$("save-profile-btn").addEventListener("click", async () => {
+  state.profile = {
+    nickname: $("profile-nickname").value.trim(),
+    psychologist: $("profile-psychologist").value.trim()
+  };
+  await persist();
+  renderAll();
+  showToast("Perfil actualizado");
 });
-
-$("go-report-btn").addEventListener("click", () => {
-  document.querySelector('.tab-btn[data-tab="report"]').click();
-});
+$("profile-session-btn").addEventListener("click", openSessionModal);
+$("profile-export-btn").addEventListener("click", exportBackup);
 
 // Mood & tags
 document.querySelectorAll(".mood-btn").forEach((btn) => {
@@ -205,14 +303,7 @@ $("save-entry-btn").addEventListener("click", async () => {
 // History search/filter & backup
 $("search-input").addEventListener("input", renderHistory);
 $("filter-mood").addEventListener("change", renderHistory);
-
-$("export-json-btn").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify({ entries: state.entries, nextSession: state.nextSession }, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `amigapp-backup-${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-});
+$("export-json-btn").addEventListener("click", exportBackup);
 
 $("import-json-input").addEventListener("change", async (e) => {
   const file = e.target.files[0];
@@ -221,6 +312,7 @@ $("import-json-input").addEventListener("change", async (e) => {
     const data = JSON.parse(await file.text());
     if (Array.isArray(data.entries)) state.entries = data.entries;
     if (data.nextSession !== undefined) state.nextSession = data.nextSession;
+    if (data.profile) state.profile = data.profile;
     await persist();
     renderAll();
     showToast("Respaldo importado");
@@ -241,15 +333,7 @@ $("confirm-ok-btn").addEventListener("click", async () => {
 });
 
 // Session modal
-$("edit-session-btn").addEventListener("click", () => {
-  const s = state.nextSession || {};
-  $("session-date-input").value = s.date || "";
-  $("session-time-input").value = s.time || "";
-  $("session-mode-input").value = s.mode || "online";
-  $("session-link-input").value = s.link || "";
-  $("session-note-input").value = s.note || "";
-  $("session-modal").classList.add("open");
-});
+$("edit-session-btn").addEventListener("click", openSessionModal);
 $("session-cancel-btn").addEventListener("click", () => $("session-modal").classList.remove("open"));
 $("session-clear-btn").addEventListener("click", async () => {
   state.nextSession = null;
@@ -273,9 +357,9 @@ $("session-save-btn").addEventListener("click", async () => {
 });
 
 // Report controls
-$("report-range").addEventListener("change", () => renderReport(state.entries, $("report-range").value, state.user?.displayName));
+$("report-range").addEventListener("change", () => renderReport(state.entries, $("report-range").value, getEffectiveName()));
 $("copy-report-btn").addEventListener("click", async () => {
-  const text = buildReportText(state.entries, $("report-range").value, state.user?.displayName);
+  const text = buildReportText(state.entries, $("report-range").value, getEffectiveName());
   await navigator.clipboard.writeText(text);
   showToast("Resumen copiado");
 });

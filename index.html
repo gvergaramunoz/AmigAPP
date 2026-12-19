@@ -43,14 +43,56 @@
     </div>
   </div>
 
+  <!-- ================= SIDE DRAWER (☰) ================= -->
+  <div id="drawer-overlay" class="drawer-overlay no-print"></div>
+  <aside id="drawer" class="drawer no-print" aria-label="Menú principal">
+    <div class="drawer-header">
+      <div class="drawer-user">
+        <img id="drawer-avatar" src="" alt="Avatar" class="avatar avatar--lg hidden" />
+        <div class="drawer-user-info">
+          <div id="drawer-name" class="drawer-name">Usuario</div>
+          <div id="drawer-email" class="drawer-email">correo@ejemplo.com</div>
+          <span class="role-badge">Paciente</span>
+        </div>
+      </div>
+      <button id="drawer-close-btn" class="btn-icon" aria-label="Cerrar menú">✕</button>
+    </div>
+
+    <nav class="drawer-nav">
+      <button class="drawer-item" data-tab="profile">👤 Mi Perfil</button>
+      <button class="drawer-item active" data-tab="register">📝 Registrar</button>
+      <button class="drawer-item" data-tab="history">🗂️ Historial</button>
+      <button class="drawer-item" data-tab="trends">📈 Tendencias</button>
+      <button class="drawer-item" data-tab="report">📄 Reporte Psicólogo</button>
+    </nav>
+
+    <div class="drawer-divider"></div>
+
+    <div class="drawer-actions">
+      <button id="drawer-session-btn" class="drawer-item">📅 Programar próxima sesión</button>
+      <button id="drawer-export-btn" class="drawer-item">💾 Exportar respaldo JSON</button>
+    </div>
+
+    <div class="drawer-footer">
+      <button id="drawer-logout-btn" class="btn-danger btn-block">🚪 Cerrar sesión</button>
+    </div>
+  </aside>
+
   <!-- ================= MAIN APP ================= -->
   <div id="app-shell" class="container hidden">
 
-    <!-- Header -->
+    <!-- Header limpio -->
     <header class="app-header no-print">
       <div class="brand">
+        <button id="menu-open-btn" class="btn-icon" aria-label="Abrir menú" title="Menú">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
         <div class="logo-box">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
             <path d="M8 10h.01M16 10h.01"></path>
             <path d="M9.5 13a3.5 3.5 0 0 0 5 0"></path>
@@ -65,11 +107,6 @@
       <div class="header-actions">
         <span id="sync-badge" class="sync-badge">Conectando...</span>
         <button id="theme-toggle-btn" class="btn-theme" title="Cambiar modo claro/oscuro">🌙</button>
-        <div class="user-pill">
-          <img id="user-avatar" src="" alt="Avatar" class="avatar hidden" />
-          <span id="user-name" class="user-name">Usuario</span>
-        </div>
-        <button id="logout-btn" class="btn-secondary">Salir</button>
       </div>
     </header>
 
@@ -90,12 +127,13 @@
       </div>
     </section>
 
-    <!-- Navigation Tabs -->
+    <!-- Navigation Tabs (Desktop) -->
     <nav class="tabs no-print">
       <button class="tab-btn active" data-tab="register">Registrar</button>
       <button class="tab-btn" data-tab="history">Historial</button>
       <button class="tab-btn" data-tab="trends">Tendencias</button>
       <button class="tab-btn" data-tab="report">Reporte Psicólogo</button>
+      <button class="tab-btn" data-tab="profile">Mi Perfil</button>
     </nav>
 
     <!-- TAB: Register -->
@@ -205,60 +243,21 @@
         </div>
       </div>
     </section>
-  </div>
 
-  <!-- ================= MODAL: CONFIRM DELETE ================= -->
-  <div id="confirm-modal" class="modal-overlay">
-    <div class="modal-box">
-      <h3>¿Confirmar acción?</h3>
-      <p id="confirm-message">Esta acción no se puede deshacer.</p>
-      <div class="modal-actions">
-        <button id="confirm-cancel-btn" class="btn-secondary">Cancelar</button>
-        <button id="confirm-ok-btn" class="btn-danger">Eliminar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= MODAL: NEXT SESSION ================= -->
-  <div id="session-modal" class="modal-overlay">
-    <div class="modal-box">
-      <h3>Programar próxima sesión</h3>
-      <div class="form-row-2">
-        <div class="form-group">
-          <label for="session-date-input">Fecha</label>
-          <input id="session-date-input" type="date" class="input-field" />
-        </div>
-        <div class="form-group">
-          <label for="session-time-input">Hora</label>
-          <input id="session-time-input" type="time" class="input-field" />
+    <!-- TAB: Profile (Nueva vista) -->
+    <section id="tab-profile" class="tab-panel no-print">
+      <div class="card profile-hero">
+        <img id="profile-avatar" src="" alt="Avatar" class="avatar avatar--xl hidden" />
+        <div>
+          <h2 id="profile-display-name" class="profile-name">Usuario</h2>
+          <p id="profile-email" class="profile-email">correo@ejemplo.com</p>
+          <div class="profile-badges">
+            <span class="role-badge">Rol: Paciente</span>
+            <span class="sync-badge">Sincronizado con Firebase</span>
+          </div>
         </div>
       </div>
-      <div class="form-group">
-        <label for="session-mode-input">Modalidad</label>
-        <select id="session-mode-input" class="input-field">
-          <option value="online">Online (Meet / Zoom)</option>
-          <option value="presencial">Presencial</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="session-link-input">Enlace o dirección (opcional)</label>
-        <input id="session-link-input" type="text" class="input-field" placeholder="https://meet.google.com/..." />
-      </div>
-      <div class="form-group">
-        <label for="session-note-input">Enfoque de la sesión (opcional)</label>
-        <input id="session-note-input" type="text" class="input-field" placeholder="Ej: Revisar detonantes laborales" />
-      </div>
-      <div class="modal-actions">
-        <button id="session-clear-btn" class="btn-danger">Quitar</button>
-        <button id="session-cancel-btn" class="btn-secondary">Cancelar</button>
-        <button id="session-save-btn" class="btn-primary">Guardar</button>
-      </div>
-    </div>
-  </div>
 
-  <div id="toast" class="toast hidden"></div>
-
-  <!-- Entry Module -->
-  <script type="module" src="./js/app.js"></script>
-</body>
-</html>
+      <div class="report-stats">
+        <div class="stat-box">
+          <div id="profile-stat-total" class="stat-val">0</div>
