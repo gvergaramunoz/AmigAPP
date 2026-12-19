@@ -1,111 +1,1132 @@
-<!-- ... existing code ... -->
-  <!-- Confirm Modal -->
-  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
-    <div class="glass-card rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-slate-700">
-      <h3 id="modal-title" class="text-lg font-bold text-white mb-2">¿Confirmar acción?</h3>
-      <p id="modal-message" class="text-sm text-slate-300 mb-6">Esta acción no se puede deshacer.</p>
-      <div class="flex justify-end gap-3">
-        <button type="button" id="modal-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Cancelar</button>
-        <button type="button" id="modal-confirm" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">Eliminar</button>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AmigAPP — Tu espacio seguro entre sesiones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-deep: #0b1120;
+      --card: #1e293b;
+      --card-hover: #243247;
+      --border: #334155;
+      --border-soft: rgba(51, 65, 85, 0.7);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-soft: #cbd5e1;
+      --indigo: #6366f1;
+      --indigo-light: #818cf8;
+      --teal: #14b8a6;
+      --teal-light: #2dd4bf;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
+      --sky: #38bdf8;
+      --radius: 16px;
+      --radius-lg: 22px;
+      --shadow: 0 20px 45px rgba(2, 6, 23, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Safety constraint so no inline SVG can ever render oversized */
+    svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .logo-svg-lg {
+      width: 48px;
+      height: 48px;
+      max-width: 48px;
+      max-height: 48px;
+    }
+
+    .logo-svg-sm {
+      width: 36px;
+      height: 36px;
+      max-width: 36px;
+      max-height: 36px;
+    }
+
+    .icon-svg {
+      width: 20px;
+      height: 20px;
+      max-width: 20px;
+      max-height: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Utility layout */
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 20px 16px 80px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(2, 6, 23, 0.25);
+    }
+
+    @media (min-width: 640px) {
+      .container { padding: 28px 20px 64px; }
+      .card { padding: 24px; }
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--indigo), var(--teal));
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 12px 20px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: #0f172a;
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 8px 14px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--card-hover);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--rose);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+    }
+
+    .btn-danger:hover {
+      background: #e11d48;
+    }
+
+    .btn-google {
+      width: 100%;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 13px 18px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-google:hover {
+      background: #f1f5f9;
+    }
+
+    /* Form Controls */
+    label.field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+    }
+
+    /* Range slider */
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    /* Login Screen */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(20, 184, 166, 0.14), transparent 40%),
+        var(--bg);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .login-logo-box {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(20, 184, 166, 0.25));
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin: 0 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .login-subtitle {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--teal-light);
+      margin: 0 0 14px;
+    }
+
+    .login-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 0 0 26px;
+    }
+
+    .login-error {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(20, 184, 166, 0.25));
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--teal-light);
+      margin: 2px 0 0;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .sync-dot.synced { background: var(--teal); }
+    .sync-dot.error { background: var(--rose); }
+    .sync-dot.syncing { background: var(--amber); animation: pulse 1.2s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .user-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .user-initials {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(99, 102, 241, 0.25);
+      color: #c7d2fe;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-name {
+      font-size: 0.78rem;
+      font-weight: 600;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 10px 8px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(20, 184, 166, 0.22));
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      color: #e2e8f0;
+    }
+
+    @media (max-width: 520px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Mood Selector */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 520px) {
+      .mood-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .mood-btn {
+      background: var(--bg-deep);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-soft);
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .mood-btn .emoji {
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    .mood-btn.selected[data-mood="feliz"] {
+      border-color: var(--teal);
+      background: rgba(20, 184, 166, 0.16);
+      color: #99f6e4;
+    }
+
+    .mood-btn.selected[data-mood="enojado"] {
+      border-color: var(--rose);
+      background: rgba(244, 63, 94, 0.16);
+      color: #fecdd3;
+    }
+
+    .mood-btn.selected[data-mood="triste"] {
+      border-color: var(--sky);
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+    }
+
+    .mood-btn.selected[data-mood="meh"] {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+    }
+
+    /* Tags */
+    .tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-btn {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+    }
+
+    .tag-btn.selected {
+      background: rgba(99, 102, 241, 0.25);
+      border-color: var(--indigo-light);
+      color: #e0e7ff;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .intensity-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .intensity-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.18);
+      color: var(--teal-light);
+      border: 1px solid rgba(20, 184, 166, 0.4);
+    }
+
+    /* History */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .filter-btn.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
+    }
+
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .entry-card {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .entry-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mood-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .mood-badge.feliz { background: rgba(20, 184, 166, 0.16); color: #5eead4; border-color: rgba(20, 184, 166, 0.4); }
+    .mood-badge.enojado { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(244, 63, 94, 0.4); }
+    .mood-badge.triste { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.4); }
+    .mood-badge.meh { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+
+    .entry-date {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .entry-event {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 4px 0;
+    }
+
+    .entry-notes {
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      margin: 4px 0 10px;
+      white-space: pre-wrap;
+    }
+
+    .entry-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.16);
+      color: #c7d2fe;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .charts-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .chart-span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    .chart-box {
+      position: relative;
+      height: 240px;
+      width: 100%;
+    }
+
+    .trigger-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .trigger-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+      color: var(--text-soft);
+    }
+
+    .trigger-track {
+      height: 8px;
+      background: var(--bg-deep);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .trigger-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--indigo), var(--teal));
+      border-radius: 999px;
+    }
+
+    /* Report */
+    .report-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .report-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .stat-tile {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .report-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .report-section h3 {
+      font-size: 0.95rem;
+      margin: 0 0 10px;
+      color: var(--teal-light);
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .report-table th, .report-table td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    .report-table th {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+    }
+
+    /* Confirmation Modal (Hidden by default!) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-box h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+
+    .modal-box p {
+      margin: 0 0 20px;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 320px;
+    }
+
+    .toast {
+      pointer-events: auto;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      background: #0f172a;
+      border: 1px solid var(--teal);
+      color: #99f6e4;
+    }
+
+    .toast.error {
+      border-color: var(--rose);
+      color: #fecdd3;
+    }
+
+    /* Print Styles for Psychologist Report */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .card, .stat-tile, .report-section {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      .stat-value, .report-table td, .report-table th {
+        color: #0f172a !important;
+      }
+      .report-section h3 {
+        color: #0f766e !important;
+      }
+      .mood-badge {
+        color: #0f172a !important;
+        border-color: #94a3b8 !important;
+        background: #f1f5f9 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast notifications -->
+  <div id="toast-container" class="toast-container no-print"></div>
+
+  <!-- Confirmation Modal (Hidden by default) -->
+  <div id="confirm-modal" class="modal-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <h3 id="modal-title">¿Confirmar acción?</h3>
+      <p id="modal-message">Esta acción no se puede deshacer.</p>
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel" class="btn-secondary">Cancelar</button>
+        <button type="button" id="modal-confirm" class="btn-danger">Eliminar</button>
       </div>
     </div>
   </div>
 
-  <!-- Login Screen (Visible when signed out) -->
-  <div id="login-screen" class="no-print min-h-screen flex items-center justify-center p-4">
-    <div class="glass-card rounded-3xl p-8 max-w-md w-full text-center shadow-2xl border border-slate-700/80 relative overflow-hidden">
-      <div class="absolute -top-24 -right-24 w-48 h-48 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-sky-500/15 rounded-full blur-3xl pointer-events-none"></div>
-
-      <div class="relative z-10">
-        <!-- Friendly minimal SVG logo: warm speech bubble + gentle smile -->
-        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 via-emerald-300 to-sky-300 flex items-center justify-center mx-auto mb-5 shadow-lg shadow-emerald-500/25">
-          <svg viewBox="0 0 40 40" class="w-10 h-10" fill="none" aria-hidden="true">
-            <path d="M20 6C11.716 6 5 11.96 5 19.3c0 3.24 1.31 6.21 3.49 8.51L7 34l6.85-2.66A16.5 16.5 0 0 0 20 32.6c8.284 0 15-5.96 15-13.3S28.284 6 20 6Z" fill="#0f172a"/>
-            <circle cx="15" cy="17.5" r="1.8" fill="#fef3c7"/>
-            <circle cx="25" cy="17.5" r="1.8" fill="#fef3c7"/>
-            <path d="M14.5 22.5c1.5 2.2 3.4 3.2 5.5 3.2s4-1 5.5-3.2" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <h1 class="text-3xl font-extrabold tracking-tight text-white mb-1">AmigAPP</h1>
-        <p class="text-sm font-semibold text-emerald-300 mb-3">Tu espacio seguro entre sesiones</p>
-        <p class="text-sm text-slate-400 mb-8">Inicia sesión con Google para guardar tus pensamientos en tu nube privada y generar reportes listos para tu psicólogo desde cualquier dispositivo.</p>
-
-        <button id="google-signin-btn" type="button" onclick="signInWithGoogle()" class="w-full py-3.5 px-5 rounded-2xl bg-white hover:bg-slate-100 active:scale-[0.98] text-slate-900 font-bold text-sm shadow-lg transition flex items-center justify-center gap-3">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-          </svg>
-          <span>Continuar con Google</span>
-        </button>
-
-        <p id="login-error" class="hidden mt-4 text-xs text-rose-300 bg-rose-950/70 border border-rose-500/40 rounded-xl p-3"></p>
+  <!-- Login Screen -->
+  <section id="login-screen" class="login-wrapper no-print">
+    <div class="login-card">
+      <div class="login-logo-box">
+        <svg class="logo-svg-lg" width="48" height="48" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 6C11.716 6 5 11.96 5 19.3c0 3.24 1.31 6.21 3.49 8.51L7 34l6.85-2.66A16.5 16.5 0 0 0 20 32.6c8.284 0 15-5.96 15-13.3S28.284 6 20 6Z" fill="#0f172a"/>
+          <circle cx="15" cy="17.5" r="2" fill="#2dd4bf"/>
+          <circle cx="25" cy="17.5" r="2" fill="#2dd4bf"/>
+          <path d="M14.5 22.8c1.5 2.1 3.4 3.1 5.5 3.1s4-1 5.5-3.1" stroke="#818cf8" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
       </div>
-    </div>
-  </div>
+      <h1 class="login-title">AmigAPP</h1>
+      <p class="login-subtitle">Tu espacio seguro entre sesiones</p>
+      <p class="login-desc">Registra cómo te sientes día a día en tu nube privada y genera reportes claros para llevar a tu psicólogo.</p>
 
-  <!-- Main Container (Hidden until signed in) -->
-  <div id="app-container" class="hidden max-w-4xl mx-auto px-4 pt-6 sm:pt-8">
+      <button type="button" id="google-signin-btn" class="btn-google" onclick="signInWithGoogle()">
+        <svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+        </svg>
+        <span>Continuar con Google</span>
+      </button>
+
+      <div id="login-error" class="login-error hidden"></div>
+    </div>
+  </section>
+
+  <!-- Main App Container -->
+  <div id="app-container" class="container hidden">
 
     <!-- Header -->
-    <header class="no-print flex flex-wrap items-center justify-between gap-4 mb-6">
-      <div class="flex items-center gap-3">
-        <!-- Friendly minimal SVG logo: warm speech bubble + gentle smile -->
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-emerald-300 to-sky-300 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
-          <svg viewBox="0 0 40 40" class="w-8 h-8" fill="none" aria-hidden="true">
+    <header class="app-header no-print">
+      <div class="brand">
+        <div class="brand-logo-box">
+          <svg class="logo-svg-sm" width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
             <path d="M20 6C11.716 6 5 11.96 5 19.3c0 3.24 1.31 6.21 3.49 8.51L7 34l6.85-2.66A16.5 16.5 0 0 0 20 32.6c8.284 0 15-5.96 15-13.3S28.284 6 20 6Z" fill="#0f172a"/>
-            <circle cx="15" cy="17.5" r="1.8" fill="#fef3c7"/>
-            <circle cx="25" cy="17.5" r="1.8" fill="#fef3c7"/>
-            <path d="M14.5 22.5c1.5 2.2 3.4 3.2 5.5 3.2s4-1 5.5-3.2" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="15" cy="17.5" r="2" fill="#2dd4bf"/>
+            <circle cx="25" cy="17.5" r="2" fill="#2dd4bf"/>
+            <path d="M14.5 22.8c1.5 2.1 3.4 3.1 5.5 3.1s4-1 5.5-3.1" stroke="#818cf8" stroke-width="2.4" stroke-linecap="round"/>
           </svg>
         </div>
         <div>
-          <h1 class="text-2xl font-extrabold tracking-tight text-white">AmigAPP</h1>
-          <p class="text-xs sm:text-sm font-medium text-emerald-300/90">Tu espacio seguro entre sesiones</p>
+          <h1>AmigAPP</h1>
+          <p>Tu espacio seguro entre sesiones</p>
         </div>
       </div>
 
-      <!-- Sync, Backup & User Controls -->
-      <div class="flex flex-wrap items-center gap-2 ml-auto">
-        <!-- Real-time sync badge -->
-        <div id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-medium text-slate-400">
-          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="sync-text" class="hidden sm:inline">Conectando...</span>
+      <div class="header-actions">
+        <div class="sync-badge" title="Estado de sincronización en la nube">
+          <span id="sync-dot" class="sync-dot syncing"></span>
+          <span id="sync-text">Conectando...</span>
         </div>
 
-        <button type="button" onclick="exportBackup()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition" title="Exportar respaldo JSON">
-          <span>⬇️</span><span class="hidden sm:inline">Exportar</span>
-        </button>
-        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition" title="Importar respaldo JSON">
-          <span>⬆️</span><span class="hidden sm:inline">Importar</span>
+        <button type="button" class="btn-secondary" onclick="exportBackup()" title="Exportar respaldo JSON">Exportar</button>
+        <label class="btn-secondary" style="cursor:pointer;" title="Importar respaldo JSON">
+          Importar
           <input type="file" id="import-file-input" accept="application/json" class="hidden" onchange="importBackup(event)">
         </label>
 
-        <!-- User Profile & Sign Out -->
-        <div class="flex items-center gap-2 pl-2 border-l border-slate-800">
-          <img id="user-photo" src="" alt="Foto" class="w-8 h-8 rounded-full border border-slate-600 object-cover hidden">
-          <div id="user-initials" class="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center justify-center">U</div>
-          <div class="hidden sm:block text-left">
-            <p id="user-name" class="text-xs font-semibold text-white leading-tight max-w-[120px] truncate">Usuario</p>
-            <button type="button" onclick="signOutUser()" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium transition">Cerrar sesión</button>
-          </div>
-          <button type="button" onclick="signOutUser()" class="sm:hidden px-2.5 py-1.5 rounded-xl bg-slate-800 text-rose-400 hover:bg-slate-700 text-xs font-semibold transition" title="Cerrar sesión">
-            Salir
-          </button>
+        <div class="user-chip">
+          <img id="user-photo" class="user-avatar hidden" src="" alt="Avatar">
+          <div id="user-initials" class="user-initials">U</div>
+          <span id="user-name" class="user-name">Usuario</span>
         </div>
+
+        <button type="button" class="btn-secondary" style="color:#fda4af;border-color:rgba(244,63,94,0.4);" onclick="signOutUser()">Cerrar sesión</button>
       </div>
     </header>
-<!-- ... existing code ... -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-    // =====================================================
-    // CONFIGURACIÓN DE FIREBASE (AmigAPP)
-    // =====================================================
+    <!-- Navigation Tabs -->
+    <nav class="tabs no-print" role="tablist">
+      <button type="button" id="tab-btn-registrar" class="tab-btn active" onclick="switchTab('registrar')">Registrar (Hoy)</button>
+      <button type="button" id="tab-btn-historial" class="tab-btn" onclick="switchTab('historial')">Historial</button>
+      <button type="button" id="tab-btn-tendencias" class="tab-btn" onclick="switchTab('tendencias')">Tendencias</button>
+      <button type="button" id="tab-btn-reporte" class="tab-btn" onclick="switchTab('reporte')">Reporte Psicólogo</button>
+    </nav>
+
+    <!-- TAB 1: REGISTRAR -->
+    <main id="tab-registrar" class="tab-panel">
+      <div class="card">
+        <h2 style="margin:0 0 4px;font-size:1.15rem;">¿Cómo te sientes ahora?</h2>
+        <p style="margin:0 0 18px;font-size:0.84rem;color:var(--text-muted);">No hay respuestas buenas ni malas. Solo registra lo que estás viviendo.</p>
+
+        <form id="entry-form">
+          <!-- Mood selector -->
+          <div class="mood-grid">
+            <button type="button" class="mood-btn selected" data-mood="feliz" onclick="selectMood('feliz')">
+              <span class="emoji">😊</span><span>Feliz</span>
+            </button>
+            <button type="button" class="mood-btn" data-mood="enojado" onclick="selectMood('enojado')">
+              <span class="emoji">😠</span><span>Enojado</span>
+            </button>
+            <button type="button" class="mood-btn" data-mood="triste" onclick="selectMood('triste')">
+              <span class="emoji">😢</span><span>Triste</span>
+            </button>
+            <button type="button" class="mood-btn" data-mood="meh" onclick="selectMood('meh')">
+              <span class="emoji">😐</span><span>Meh</span>
+            </button>
+          </div>
+
+          <!-- Intensity slider -->
+          <div class="form-group">
+            <div class="intensity-header">
+              <label class="field-label" for="entry-intensity" style="margin:0;">Intensidad emocional</label>
+              <span id="intensity-label" class="intensity-pill">5 / 10</span>
+            </div>
+            <input type="range" id="entry-intensity" min="1" max="10" value="5" oninput="updateIntensityLabel(this.value)">
+          </div>
+
+          <!-- Context / Triggers -->
+          <div class="form-group">
+            <label class="field-label">Contexto o detonantes</label>
+            <div id="tags-container" class="tags-wrap"></div>
+          </div>
+
+          <!-- Situation / Event -->
+          <div class="form-group">
+            <label class="field-label" for="entry-event">Situación o evento (opcional)</label>
+            <input type="text" id="entry-event" placeholder="Ej: Reunión difícil en el trabajo, conversación con mi familia...">
+          </div>
+
+          <!-- Thoughts / Notes -->
+          <div class="form-group">
+            <label class="field-label" for="entry-notes">Pensamientos y notas libres</label>
+            <textarea id="entry-notes" placeholder="Escribe lo que pasó por tu mente, qué sentiste en el cuerpo o qué necesitabas en ese momento..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%;">Guardar registro</button>
+        </form>
+      </div>
+    </main>
+
+    <!-- TAB 2: HISTORIAL -->
+    <main id="tab-historial" class="tab-panel hidden">
+      <div class="card">
+        <div class="toolbar">
+          <div class="filter-group">
+            <button type="button" class="filter-btn active" data-filter="todos" onclick="setHistoryFilter('todos')">Todos</button>
+            <button type="button" class="filter-btn" data-filter="feliz" onclick="setHistoryFilter('feliz')">😊 Feliz</button>
+            <button type="button" class="filter-btn" data-filter="enojado" onclick="setHistoryFilter('enojado')">😠 Enojado</button>
+            <button type="button" class="filter-btn" data-filter="triste" onclick="setHistoryFilter('triste')">😢 Triste</button>
+            <button type="button" class="filter-btn" data-filter="meh" onclick="setHistoryFilter('meh')">😐 Meh</button>
+          </div>
+          <input type="search" id="history-search" placeholder="Buscar en notas..." style="max-width:240px;" oninput="renderHistory()">
+        </div>
+
+        <div id="history-list" class="entry-list"></div>
+      </div>
+    </main>
+
+    <!-- TAB 3: TENDENCIAS -->
+    <main id="tab-tendencias" class="tab-panel hidden">
+      <div class="charts-grid">
+        <div class="card">
+          <h3 style="margin:0 0 12px;font-size:1rem;">Distribución de emociones</h3>
+          <div class="chart-box">
+            <canvas id="moodPieChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 12px;font-size:1rem;">Detonantes más frecuentes</h3>
+          <div id="triggers-summary" class="trigger-bars"></div>
+        </div>
+
+        <div class="card chart-span-2">
+          <h3 style="margin:0 0 12px;font-size:1rem;">Evolución de intensidad promedio</h3>
+          <div class="chart-box">
+            <canvas id="intensityLineChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 4: REPORTE PSICÓLOGO -->
+    <main id="tab-reporte" class="tab-panel hidden">
+      <div class="card no-print" style="margin-bottom:16px;">
+        <div class="report-controls" style="margin-bottom:0;">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+            <div>
+              <label class="field-label" for="report-range">Rango de fechas</label>
+              <select id="report-range" onchange="onReportRangeChange()" style="min-width:170px;">
+                <option value="7">Últimos 7 días</option>
+                <option value="30" selected>Últimos 30 días</option>
+                <option value="all">Todo el historial</option>
+                <option value="custom">Personalizado</option>
+              </select>
+            </div>
+            <div id="custom-date-wrap" class="hidden" style="display:flex;gap:8px;">
+              <div>
+                <label class="field-label" for="report-from">Desde</label>
+                <input type="date" id="report-from" onchange="renderReport()">
+              </div>
+              <div>
+                <label class="field-label" for="report-to">Hasta</label>
+                <input type="date" id="report-to" onchange="renderReport()">
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" onclick="copyReportSummary()">Copiar resumen</button>
+            <button type="button" class="btn-primary" onclick="window.print()">Imprimir / Guardar PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Printable Report Sheet -->
+      <article id="report-sheet" class="card">
+        <div style="border-bottom:1px solid var(--border-soft);padding-bottom:14px;margin-bottom:16px;">
+          <h2 style="margin:0 0 4px;font-size:1.3rem;">AmigAPP — Reporte de Seguimiento Emocional</h2>
+          <p id="report-meta" style="margin:0;font-size:0.84rem;color:var(--text-muted);"></p>
+        </div>
+
+        <div id="report-content"></div>
+      </article>
+    </main>
+
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
     const firebaseConfig = {
       apiKey: "AIzaSyBGqOla0OF3-Gcnadowisf73Ng66p2higI",
       authDomain: "amigapp-d1e85.firebaseapp.com",
@@ -121,18 +1142,17 @@
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
 
-    let currentUser = null;
-    let unsubscribeAppDoc = null;
-
-    const TAG_OPTIONS = ['Trabajo', 'Familia', 'Relación', 'Salud', 'Finanzas', 'Descanso', 'Otro'];
-
     const MOODS = {
-      feliz: { label: 'Feliz', emoji: '😊', color: '#10b981', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
-      enojado: { label: 'Enojado', emoji: '😠', color: '#f43f5e', badge: 'bg-rose-500/20 text-rose-300 border-rose-500/40' },
-      triste: { label: 'Triste', emoji: '😢', color: '#38bdf8', badge: 'bg-sky-500/20 text-sky-300 border-sky-500/40' },
-      meh: { label: 'Meh', emoji: '😐', color: '#f59e0b', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40' }
+      feliz: { label: 'Feliz', emoji: '😊', color: '#14b8a6' },
+      enojado: { label: 'Enojado', emoji: '😠', color: '#f43f5e' },
+      triste: { label: 'Triste', emoji: '😢', color: '#38bdf8' },
+      meh: { label: 'Meh', emoji: '😐', color: '#f59e0b' }
     };
 
+    const TAG_OPTIONS = ['Trabajo', 'Familia', 'Relación', 'Salud', 'Finanzas', 'Descanso', 'Amigos', 'Otros'];
+
+    let currentUser = null;
+    let unsubscribeDoc = null;
     let entries = [];
     let selectedMood = 'feliz';
     let selectedTags = new Set();
@@ -140,99 +1160,82 @@
     let confirmCallback = null;
 
     let moodPieChart = null;
-    let triggersBarChart = null;
     let intensityLineChart = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, isError = false) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast' + (isError ? ' error' : '');
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
 
     function setSyncStatus(status, label) {
       const dot = document.getElementById('sync-dot');
       const text = document.getElementById('sync-text');
-      if (!dot || !text) return;
-      text.textContent = label;
-      dot.className = 'w-2 h-2 rounded-full ';
-      if (status === 'synced') dot.className += 'bg-emerald-400';
-      else if (status === 'syncing') dot.className += 'bg-amber-400 animate-pulse';
-      else dot.className += 'bg-rose-500';
+      if (dot) dot.className = 'sync-dot ' + status;
+      if (text) text.textContent = label;
     }
 
-    async function saveEntries() {
-      if (!currentUser) return;
-      try {
-        setSyncStatus('syncing', 'Guardando...');
-        const appDocRef = doc(db, 'users', currentUser.uid, 'data', 'amigapp');
-        await setDoc(appDocRef, {
-          entries,
-          updatedAt: new Date().toISOString()
-        });
-        setSyncStatus('synced', 'Sincronizado');
-      } catch (e) {
-        console.error('Error guardando en Firestore:', e);
-        setSyncStatus('error', 'Error al guardar');
-        showToast('No se pudo guardar en la nube', 'error');
-      }
+    function formatDateTime(iso) {
+      const d = new Date(iso);
+      return d.toLocaleString('es-CL', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
     }
 
-    function subscribeToUserData(uid) {
-      if (unsubscribeAppDoc) unsubscribeAppDoc();
-      const appDocRef = doc(db, 'users', uid, 'data', 'amigapp');
-      setSyncStatus('syncing', 'Conectando...');
-
-      unsubscribeAppDoc = onSnapshot(
-        appDocRef,
-        (snap) => {
-          if (snap.exists() && Array.isArray(snap.data().entries)) {
-            entries = snap.data().entries;
-          } else {
-            entries = [];
-          }
-          renderHistory();
-          if (!document.getElementById('tab-tendencias').classList.contains('hidden')) {
-            renderCharts();
-          }
-          if (!document.getElementById('tab-reporte').classList.contains('hidden')) {
-            renderReport();
-          }
-          setSyncStatus('synced', 'Sincronizado');
-        },
-        (err) => {
-          console.error('Error escuchando Firestore:', err);
-          setSyncStatus('error', 'Error sync');
-          showToast('Error sincronizando con la nube', 'error');
-        }
-      );
+    function formatDateShort(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString('es-CL', { day: '2-digit', month: 'short' });
     }
 
-    function updateUserProfileUI(user) {
-      const nameEl = document.getElementById('user-name');
-      const photoEl = document.getElementById('user-photo');
-      const initialsEl = document.getElementById('user-initials');
-      const displayName = user.displayName || user.email || 'Usuario';
-      nameEl.textContent = displayName;
-
-      if (user.photoURL) {
-        photoEl.src = user.photoURL;
-        photoEl.classList.remove('hidden');
-        initialsEl.classList.add('hidden');
-      } else {
-        photoEl.classList.add('hidden');
-        initialsEl.classList.remove('hidden');
-        initialsEl.textContent = displayName.split(' ').map(p => p[0]).join('').substring(0, 2).toUpperCase() || 'U';
-      }
+    // Confirmation modal
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.add('open');
     }
 
-    window.signInWithGoogle = async function() {
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+      confirmCallback = null;
+    }
+
+    document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
+    document.getElementById('modal-confirm').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirmModal();
+    });
+
+    // Firebase Auth
+    async function signInWithGoogle() {
       const errorEl = document.getElementById('login-error');
       const btn = document.getElementById('google-signin-btn');
       errorEl.classList.add('hidden');
       btn.disabled = true;
-      btn.classList.add('opacity-70');
 
       try {
         await signInWithPopup(auth, googleProvider);
       } catch (err) {
-        console.error('Error al iniciar sesión con Google:', err);
+        console.error('Google Sign-In error:', err);
         let msg = 'No se pudo iniciar sesión con Google. Inténtalo nuevamente.';
         if (err.code === 'auth/popup-blocked') {
-          msg = 'Tu navegador bloqueó la ventana emergente de Google. Permite los popups para este sitio y vuelve a intentarlo.';
+          msg = 'Tu navegador bloqueó la ventana emergente. Permite los popups para este sitio e intenta de nuevo.';
         } else if (err.code === 'auth/popup-closed-by-user') {
           msg = 'Cerraste la ventana de inicio de sesión antes de completar el acceso.';
         } else if (err.code === 'auth/unauthorized-domain') {
@@ -242,55 +1245,555 @@
         errorEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.classList.remove('opacity-70');
       }
-    };
+    }
 
-    window.signOutUser = async function() {
+    async function signOutUser() {
       try {
-        if (unsubscribeAppDoc) {
-          unsubscribeAppDoc();
-          unsubscribeAppDoc = null;
+        if (unsubscribeDoc) {
+          unsubscribeDoc();
+          unsubscribeDoc = null;
         }
         await signOut(auth);
         showToast('Sesión cerrada');
       } catch (err) {
-        console.error('Error cerrando sesión:', err);
-        showToast('No se pudo cerrar sesión', 'error');
+        console.error(err);
+        showToast('Error al cerrar sesión', true);
       }
-    };
-<!-- ... existing code ... -->
-    // Expose handlers to inline HTML events (module scope)
+    }
+
+    function updateUserUI(user) {
+      const displayName = user.displayName || user.email || 'Usuario';
+      document.getElementById('user-name').textContent = displayName;
+      const photo = document.getElementById('user-photo');
+      const initials = document.getElementById('user-initials');
+
+      if (user.photoURL) {
+        photo.src = user.photoURL;
+        photo.classList.remove('hidden');
+        initials.classList.add('hidden');
+      } else {
+        photo.classList.add('hidden');
+        initials.classList.remove('hidden');
+        initials.textContent = displayName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'U';
+      }
+    }
+
+    // Firestore Sync
+    function subscribeUserData(uid) {
+      if (unsubscribeDoc) unsubscribeDoc();
+      const docRef = doc(db, 'users', uid, 'data', 'amigapp');
+      setSyncStatus('syncing', 'Conectando...');
+
+      unsubscribeDoc = onSnapshot(
+        docRef,
+        (snap) => {
+          entries = (snap.exists() && Array.isArray(snap.data().entries)) ? snap.data().entries : [];
+          renderHistory();
+          if (!document.getElementById('tab-tendencias').classList.contains('hidden')) renderCharts();
+          if (!document.getElementById('tab-reporte').classList.contains('hidden')) renderReport();
+          setSyncStatus('synced', 'Sincronizado');
+        },
+        (err) => {
+          console.error('Firestore onSnapshot error:', err);
+          setSyncStatus('error', 'Error sync');
+          showToast('Error sincronizando con la nube', true);
+        }
+      );
+    }
+
+    async function saveEntriesToCloud() {
+      if (!currentUser) return;
+      try {
+        setSyncStatus('syncing', 'Guardando...');
+        const docRef = doc(db, 'users', currentUser.uid, 'data', 'amigapp');
+        await setDoc(docRef, {
+          entries,
+          updatedAt: new Date().toISOString()
+        });
+        setSyncStatus('synced', 'Sincronizado');
+      } catch (err) {
+        console.error('Firestore setDoc error:', err);
+        setSyncStatus('error', 'Error al guardar');
+        showToast('No se pudo guardar en la nube', true);
+      }
+    }
+
+    // Tabs
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.getElementById('tab-btn-' + name).classList.add('active');
+
+      if (name === 'historial') renderHistory();
+      if (name === 'tendencias') renderCharts();
+      if (name === 'reporte') renderReport();
+    }
+
+    // Entry Form
+    function selectMood(mood) {
+      selectedMood = mood;
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.mood === mood);
+      });
+    }
+
+    function updateIntensityLabel(val) {
+      document.getElementById('intensity-label').textContent = `${val} / 10`;
+    }
+
+    function renderTagOptions() {
+      const container = document.getElementById('tags-container');
+      container.innerHTML = TAG_OPTIONS.map(tag => `
+        <button type="button" class="tag-btn ${selectedTags.has(tag) ? 'selected' : ''}" onclick="toggleTag('${tag}')">${tag}</button>
+      `).join('');
+    }
+
+    function toggleTag(tag) {
+      if (selectedTags.has(tag)) selectedTags.delete(tag);
+      else selectedTags.add(tag);
+      renderTagOptions();
+    }
+
+    document.getElementById('entry-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const notes = document.getElementById('entry-notes').value.trim();
+      if (!notes) {
+        showToast('Escribe tus pensamientos antes de guardar', true);
+        return;
+      }
+
+      const newEntry = {
+        id: Date.now().toString(),
+        createdAt: new Date().toISOString(),
+        mood: selectedMood,
+        intensity: Number(document.getElementById('entry-intensity').value) || 5,
+        tags: Array.from(selectedTags),
+        event: document.getElementById('entry-event').value.trim(),
+        notes
+      };
+
+      entries = [newEntry, ...entries];
+      document.getElementById('entry-form').reset();
+      document.getElementById('entry-intensity').value = 5;
+      updateIntensityLabel(5);
+      selectedTags.clear();
+      selectMood('feliz');
+      renderTagOptions();
+
+      renderHistory();
+      await saveEntriesToCloud();
+      showToast('Registro guardado en tu bitácora');
+    });
+
+    // History
+    function setHistoryFilter(filter) {
+      historyFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      renderHistory();
+    }
+
+    function confirmDeleteEntry(id) {
+      openConfirmModal(
+        '¿Confirmar acción?',
+        '¿Seguro que deseas eliminar este registro de tu bitácora? Esta acción no se puede deshacer.',
+        async () => {
+          entries = entries.filter(item => String(item.id) !== String(id));
+          renderHistory();
+          if (!document.getElementById('tab-tendencias').classList.contains('hidden')) renderCharts();
+          if (!document.getElementById('tab-reporte').classList.contains('hidden')) renderReport();
+          await saveEntriesToCloud();
+          showToast('Registro eliminado');
+        }
+      );
+    }
+
+    function renderHistory() {
+      const listEl = document.getElementById('history-list');
+      const query = (document.getElementById('history-search').value || '').trim().toLowerCase();
+
+      const sorted = [...entries].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      const filtered = sorted.filter(item => {
+        const moodOk = historyFilter === 'todos' || item.mood === historyFilter;
+        const text = `${item.event || ''} ${item.notes || ''} ${(item.tags || []).join(' ')}`.toLowerCase();
+        const queryOk = !query || text.includes(query);
+        return moodOk && queryOk;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No hay registros que coincidan todavía. Empieza anotando cómo te sientes en <strong>Registrar (Hoy)</strong>.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const m = MOODS[item.mood] || MOODS.meh;
+        const tagsHtml = (item.tags || []).map(t => `<span class="mini-tag">${escapeHtml(t)}</span>`).join('');
+        return `
+          <div class="entry-card">
+            <div class="entry-top">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="mood-badge ${escapeHtml(item.mood)}">${m.emoji} ${m.label}</span>
+                <span class="entry-date">Intensidad: <strong>${item.intensity}/10</strong> · ${formatDateTime(item.createdAt)}</span>
+              </div>
+              <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:0.74rem;color:#fda4af;" onclick="confirmDeleteEntry('${escapeHtml(item.id)}')">Eliminar</button>
+            </div>
+            ${item.event ? `<div class="entry-event">${escapeHtml(item.event)}</div>` : ''}
+            <div class="entry-notes">${escapeHtml(item.notes)}</div>
+            ${tagsHtml ? `<div class="entry-tags">${tagsHtml}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Charts
+    function renderCharts() {
+      const counts = { feliz: 0, enojado: 0, triste: 0, meh: 0 };
+      const tagCounts = {};
+      const byDay = {};
+
+      entries.forEach(item => {
+        if (counts[item.mood] !== undefined) counts[item.mood]++;
+        (item.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+        const dayKey = item.createdAt.slice(0, 10);
+        if (!byDay[dayKey]) byDay[dayKey] = [];
+        byDay[dayKey].push(Number(item.intensity) || 0);
+      });
+
+      // Mood Pie Chart
+      const pieCtx = document.getElementById('moodPieChart').getContext('2d');
+      if (moodPieChart) moodPieChart.destroy();
+      moodPieChart = new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+          labels: Object.values(MOODS).map(m => `${m.emoji} ${m.label}`),
+          datasets: [{
+            data: [counts.feliz, counts.enojado, counts.triste, counts.meh],
+            backgroundColor: [MOODS.feliz.color, MOODS.enojado.color, MOODS.triste.color, MOODS.meh.color],
+            borderColor: '#1e293b',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { family: 'Inter', size: 12 } } }
+          }
+        }
+      });
+
+      // Top triggers summary
+      const triggersEl = document.getElementById('triggers-summary');
+      const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
+      if (sortedTags.length === 0) {
+        triggersEl.innerHTML = `<div class="empty-state" style="padding:20px 0;">Aún no has marcado detonantes en tus registros.</div>`;
+      } else {
+        const maxVal = sortedTags[0][1];
+        triggersEl.innerHTML = sortedTags.slice(0, 6).map(([tag, count]) => `
+          <div>
+            <div class="trigger-row-head"><span>${escapeHtml(tag)}</span><strong>${count} ${count === 1 ? 'vez' : 'veces'}</strong></div>
+            <div class="trigger-track"><div class="trigger-fill" style="width:${Math.round((count / maxVal) * 100)}%;"></div></div>
+          </div>
+        `).join('');
+      }
+
+      // Intensity Line Chart
+      const dayKeys = Object.keys(byDay).sort();
+      const lineLabels = dayKeys.map(k => formatDateShort(k + 'T12:00:00'));
+      const lineData = dayKeys.map(k => {
+        const arr = byDay[k];
+        return Number((arr.reduce((s, v) => s + v, 0) / arr.length).toFixed(1));
+      });
+
+      const lineCtx = document.getElementById('intensityLineChart').getContext('2d');
+      if (intensityLineChart) intensityLineChart.destroy();
+      intensityLineChart = new Chart(lineCtx, {
+        type: 'line',
+        data: {
+          labels: lineLabels,
+          datasets: [{
+            label: 'Intensidad promedio (1–10)',
+            data: lineData,
+            borderColor: '#14b8a6',
+            backgroundColor: 'rgba(20, 184, 166, 0.16)',
+            tension: 0.3,
+            fill: true,
+            borderWidth: 2.5,
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 0, max: 10, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51,65,85,0.4)' } },
+            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51,65,85,0.3)' } }
+          },
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', font: { family: 'Inter', size: 12 } } }
+          }
+        }
+      });
+    }
+
+    // Report
+    function onReportRangeChange() {
+      const val = document.getElementById('report-range').value;
+      const customWrap = document.getElementById('custom-date-wrap');
+      if (val === 'custom') {
+        customWrap.classList.remove('hidden');
+      } else {
+        customWrap.classList.add('hidden');
+      }
+      renderReport();
+    }
+
+    function getReportEntries() {
+      const range = document.getElementById('report-range').value;
+      const now = new Date();
+      let from = null;
+      let to = null;
+
+      if (range === '7' || range === '30') {
+        from = new Date(now.getTime() - Number(range) * 86400000);
+        to = now;
+      } else if (range === 'custom') {
+        const fromVal = document.getElementById('report-from').value;
+        const toVal = document.getElementById('report-to').value;
+        if (fromVal) from = new Date(fromVal + 'T00:00:00');
+        if (toVal) to = new Date(toVal + 'T23:59:59');
+      }
+
+      return [...entries]
+        .filter(item => {
+          const d = new Date(item.createdAt);
+          if (from && d < from) return false;
+          if (to && d > to) return false;
+          return true;
+        })
+        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    }
+
+    function renderReport() {
+      const filtered = getReportEntries();
+      const userLabel = currentUser ? (currentUser.displayName || currentUser.email) : 'Paciente';
+      const rangeEl = document.getElementById('report-range');
+      const rangeLabel = rangeEl.options[rangeEl.selectedIndex].text;
+
+      document.getElementById('report-meta').textContent =
+        `Paciente: ${userLabel} · Periodo: ${rangeLabel} · Generado: ${formatDateTime(new Date().toISOString())}`;
+
+      const contentEl = document.getElementById('report-content');
+      if (filtered.length === 0) {
+        contentEl.innerHTML = `<div class="empty-state">No hay registros en el periodo seleccionado para generar el reporte.</div>`;
+        return;
+      }
+
+      const counts = { feliz: 0, enojado: 0, triste: 0, meh: 0 };
+      const tagCounts = {};
+      let sumIntensity = 0;
+
+      filtered.forEach(item => {
+        if (counts[item.mood] !== undefined) counts[item.mood]++;
+        sumIntensity += Number(item.intensity) || 0;
+        (item.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+      });
+
+      const avgIntensity = (sumIntensity / filtered.length).toFixed(1);
+      const topMoodKey = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+      const topTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      const moodPctHtml = Object.entries(MOODS).map(([key, info]) => {
+        const pct = Math.round((counts[key] / filtered.length) * 100);
+        return `<li><strong>${info.emoji} ${info.label}:</strong> ${counts[key]} registros (${pct}%)</li>`;
+      }).join('');
+
+      const rowsHtml = filtered.map(item => {
+        const m = MOODS[item.mood] || MOODS.meh;
+        const context = [item.event, (item.tags || []).join(', ')].filter(Boolean).join(' — ');
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${formatDateTime(item.createdAt)}</td>
+            <td style="white-space:nowrap;"><span class="mood-badge ${escapeHtml(item.mood)}">${m.emoji} ${m.label}</span></td>
+            <td style="white-space:nowrap;">${item.intensity}/10</td>
+            <td>${context ? `<strong>${escapeHtml(context)}</strong><br>` : ''}${escapeHtml(item.notes)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      contentEl.innerHTML = `
+        <div class="report-stats">
+          <div class="stat-tile">
+            <div class="stat-label">Total registros</div>
+            <div class="stat-value">${filtered.length}</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Intensidad promedio</div>
+            <div class="stat-value">${avgIntensity} / 10</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Estado predominante</div>
+            <div class="stat-value" style="font-size:1.2rem;">${MOODS[topMoodKey].emoji} ${MOODS[topMoodKey].label}</div>
+          </div>
+        </div>
+
+        <div class="report-section">
+          <h3>Distribución de estados de ánimo</h3>
+          <ul style="margin:0;padding-left:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px;font-size:0.88rem;">
+            ${moodPctHtml}
+          </ul>
+        </div>
+
+        <div class="report-section">
+          <h3>Detonantes recurrentes</h3>
+          <p style="margin:0;font-size:0.88rem;color:var(--text-soft);">
+            ${topTags.length ? topTags.map(([t, c]) => `<strong>${escapeHtml(t)}</strong> (${c})`).join(' · ') : 'Sin detonantes registrados en este periodo.'}
+          </p>
+        </div>
+
+        <div class="report-section">
+          <h3>Registro cronológico de pensamientos clave</h3>
+          <div style="overflow-x:auto;">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Ánimo</th>
+                  <th>Intensidad</th>
+                  <th>Situación y notas</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyReportSummary() {
+      const filtered = getReportEntries();
+      if (filtered.length === 0) {
+        showToast('No hay datos en este rango para copiar', true);
+        return;
+      }
+
+      const counts = { feliz: 0, enojado: 0, triste: 0, meh: 0 };
+      let sumInt = 0;
+      const tagCounts = {};
+      filtered.forEach(item => {
+        if (counts[item.mood] !== undefined) counts[item.mood]++;
+        sumInt += Number(item.intensity) || 0;
+        (item.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+      });
+
+      const lines = [
+        'AmigAPP — Reporte de Seguimiento Emocional',
+        `Total de registros: ${filtered.length}`,
+        `Intensidad promedio: ${(sumInt / filtered.length).toFixed(1)} / 10`,
+        `Distribución: Feliz ${counts.feliz}, Enojado ${counts.enojado}, Triste ${counts.triste}, Meh ${counts.meh}`,
+        `Detonantes: ${Object.entries(tagCounts).sort((a,b) => b[1]-a[1]).map(([k,v]) => `${k} (${v})`).join(', ') || 'Ninguno'}`,
+        '',
+        'Notas destacadas:'
+      ];
+      filtered.forEach(item => {
+        const m = MOODS[item.mood] || MOODS.meh;
+        lines.push(`- [${formatDateShort(item.createdAt)}] ${m.label} (${item.intensity}/10): ${item.event ? item.event + ' — ' : ''}${item.notes}`);
+      });
+
+      const text = lines.join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Resumen copiado al portapapeles');
+      } catch (e) {
+        showToast('No se pudo copiar el resumen', true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Export / Import JSON backup
+    function exportBackup() {
+      const dataStr = JSON.stringify({ app: 'AmigAPP', exportedAt: new Date().toISOString(), entries }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `amigapp-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.entries) ? parsed.entries : null);
+          if (!incoming) throw new Error('Formato inválido');
+
+          const existingIds = new Set(entries.map(x => String(x.id)));
+          const merged = [...entries];
+          incoming.forEach(item => {
+            if (item && !existingIds.has(String(item.id))) merged.push(item);
+          });
+
+          entries = merged;
+          renderHistory();
+          await saveEntriesToCloud();
+          showToast(`Respaldo importado (${incoming.length} registros)`);
+        } catch (err) {
+          console.error(err);
+          showToast('Archivo JSON inválido', true);
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Expose functions for inline handlers
+    window.signInWithGoogle = signInWithGoogle;
+    window.signOutUser = signOutUser;
     window.switchTab = switchTab;
-    window.toggleTag = toggleTag;
     window.selectMood = selectMood;
     window.updateIntensityLabel = updateIntensityLabel;
+    window.toggleTag = toggleTag;
     window.setHistoryFilter = setHistoryFilter;
     window.confirmDeleteEntry = confirmDeleteEntry;
+    window.renderHistory = renderHistory;
     window.onReportRangeChange = onReportRangeChange;
+    window.renderReport = renderReport;
     window.copyReportSummary = copyReportSummary;
     window.exportBackup = exportBackup;
     window.importBackup = importBackup;
-    window.renderHistory = renderHistory;
-    window.renderReport = renderReport;
 
-    // Init
-    selectMood('feliz');
+    // Initialize UI & Auth listener
     renderTagOptions();
-
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
       const loginEl = document.getElementById('login-screen');
       const appEl = document.getElementById('app-container');
+
       if (user) {
         loginEl.classList.add('hidden');
         appEl.classList.remove('hidden');
-        updateUserProfileUI(user);
-        subscribeToUserData(user.uid);
+        updateUserUI(user);
+        subscribeUserData(user.uid);
       } else {
-        if (unsubscribeAppDoc) {
-          unsubscribeAppDoc();
-          unsubscribeAppDoc = null;
+        if (unsubscribeDoc) {
+          unsubscribeDoc();
+          unsubscribeDoc = null;
         }
         entries = [];
         appEl.classList.add('hidden');
