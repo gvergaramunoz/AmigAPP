@@ -1,90 +1,4 @@
-<!DOCTYPE html>
-<html lang="es" class="dark">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AmigAPP — Tu espacio seguro entre sesiones</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] }
-        }
-      }
-    };
-  </script>
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #0b1120;
-      color: #f8fafc;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .glass-card {
-      background: rgba(30, 41, 59, 0.78);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(51, 65, 85, 0.7);
-    }
-    .tab-active {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.2));
-      border-color: rgba(16, 185, 129, 0.55);
-      color: #6ee7b7;
-    }
-    .mood-btn {
-      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
-    }
-    .mood-btn.selected {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.35);
-    }
-    .tag-pill.selected {
-      background-color: rgba(56, 189, 248, 0.2);
-      border-color: rgba(56, 189, 248, 0.65);
-      color: #bae6fd;
-    }
-    @media print {
-      body {
-        background: #ffffff !important;
-        color: #0f172a !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .print-only {
-        display: block !important;
-      }
-      .report-paper {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-      }
-      .report-muted {
-        color: #475569 !important;
-      }
-      .report-box {
-        background: #f8fafc !important;
-        border: 1px solid #cbd5e1 !important;
-        color: #0f172a !important;
-      }
-    }
-  </style>
-</head>
-<body class="min-h-screen pb-16 selection:bg-emerald-500/30 selection:text-emerald-200">
-
-  <!-- Toast Notifications (no alert/confirm) -->
-  <div id="toast-container" class="no-print fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full px-2 sm:px-0 pointer-events-none"></div>
-
+<!-- ... existing code ... -->
   <!-- Confirm Modal -->
   <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
     <div class="glass-card rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-slate-700">
@@ -97,8 +11,43 @@
     </div>
   </div>
 
-  <!-- Main Container -->
-  <div class="max-w-4xl mx-auto px-4 pt-6 sm:pt-8">
+  <!-- Login Screen (Visible when signed out) -->
+  <div id="login-screen" class="no-print min-h-screen flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-8 max-w-md w-full text-center shadow-2xl border border-slate-700/80 relative overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-48 h-48 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-sky-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <!-- Friendly minimal SVG logo: warm speech bubble + gentle smile -->
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 via-emerald-300 to-sky-300 flex items-center justify-center mx-auto mb-5 shadow-lg shadow-emerald-500/25">
+          <svg viewBox="0 0 40 40" class="w-10 h-10" fill="none" aria-hidden="true">
+            <path d="M20 6C11.716 6 5 11.96 5 19.3c0 3.24 1.31 6.21 3.49 8.51L7 34l6.85-2.66A16.5 16.5 0 0 0 20 32.6c8.284 0 15-5.96 15-13.3S28.284 6 20 6Z" fill="#0f172a"/>
+            <circle cx="15" cy="17.5" r="1.8" fill="#fef3c7"/>
+            <circle cx="25" cy="17.5" r="1.8" fill="#fef3c7"/>
+            <path d="M14.5 22.5c1.5 2.2 3.4 3.2 5.5 3.2s4-1 5.5-3.2" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-white mb-1">AmigAPP</h1>
+        <p class="text-sm font-semibold text-emerald-300 mb-3">Tu espacio seguro entre sesiones</p>
+        <p class="text-sm text-slate-400 mb-8">Inicia sesión con Google para guardar tus pensamientos en tu nube privada y generar reportes listos para tu psicólogo desde cualquier dispositivo.</p>
+
+        <button id="google-signin-btn" type="button" onclick="signInWithGoogle()" class="w-full py-3.5 px-5 rounded-2xl bg-white hover:bg-slate-100 active:scale-[0.98] text-slate-900 font-bold text-sm shadow-lg transition flex items-center justify-center gap-3">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Continuar con Google</span>
+        </button>
+
+        <p id="login-error" class="hidden mt-4 text-xs text-rose-300 bg-rose-950/70 border border-rose-500/40 rounded-xl p-3"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container (Hidden until signed in) -->
+  <div id="app-container" class="hidden max-w-4xl mx-auto px-4 pt-6 sm:pt-8">
 
     <!-- Header -->
     <header class="no-print flex flex-wrap items-center justify-between gap-4 mb-6">
@@ -118,260 +67,63 @@
         </div>
       </div>
 
-      <!-- Backup Controls -->
-      <div class="flex items-center gap-2 ml-auto">
-        <button type="button" onclick="exportBackup()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition" title="Exportar respaldo JSON">
+      <!-- Sync, Backup & User Controls -->
+      <div class="flex flex-wrap items-center gap-2 ml-auto">
+        <!-- Real-time sync badge -->
+        <div id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-medium text-slate-400">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="sync-text" class="hidden sm:inline">Conectando...</span>
+        </div>
+
+        <button type="button" onclick="exportBackup()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition" title="Exportar respaldo JSON">
           <span>⬇️</span><span class="hidden sm:inline">Exportar</span>
         </button>
-        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition" title="Importar respaldo JSON">
+        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition" title="Importar respaldo JSON">
           <span>⬆️</span><span class="hidden sm:inline">Importar</span>
           <input type="file" id="import-file-input" accept="application/json" class="hidden" onchange="importBackup(event)">
         </label>
+
+        <!-- User Profile & Sign Out -->
+        <div class="flex items-center gap-2 pl-2 border-l border-slate-800">
+          <img id="user-photo" src="" alt="Foto" class="w-8 h-8 rounded-full border border-slate-600 object-cover hidden">
+          <div id="user-initials" class="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center justify-center">U</div>
+          <div class="hidden sm:block text-left">
+            <p id="user-name" class="text-xs font-semibold text-white leading-tight max-w-[120px] truncate">Usuario</p>
+            <button type="button" onclick="signOutUser()" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium transition">Cerrar sesión</button>
+          </div>
+          <button type="button" onclick="signOutUser()" class="sm:hidden px-2.5 py-1.5 rounded-xl bg-slate-800 text-rose-400 hover:bg-slate-700 text-xs font-semibold transition" title="Cerrar sesión">
+            Salir
+          </button>
+        </div>
       </div>
     </header>
+<!-- ... existing code ... -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-    <!-- Navigation Tabs -->
-    <nav class="no-print flex flex-wrap sm:flex-nowrap gap-2 p-1.5 bg-slate-900/80 border border-slate-800 rounded-2xl mb-6" role="tablist">
-      <button type="button" onclick="switchTab('registro')" id="tab-btn-registro" class="tab-btn tab-active flex-1 min-w-[45%] sm:min-w-0 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-400 hover:text-white transition">
-        ✍️ Registrar
-      </button>
-      <button type="button" onclick="switchTab('historial')" id="tab-btn-historial" class="tab-btn flex-1 min-w-[45%] sm:min-w-0 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-400 hover:text-white transition">
-        🕒 Historial
-      </button>
-      <button type="button" onclick="switchTab('tendencias')" id="tab-btn-tendencias" class="tab-btn flex-1 min-w-[45%] sm:min-w-0 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-400 hover:text-white transition">
-        📊 Tendencias
-      </button>
-      <button type="button" onclick="switchTab('reporte')" id="tab-btn-reporte" class="tab-btn flex-1 min-w-[45%] sm:min-w-0 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-400 hover:text-white transition">
-        📄 Reporte
-      </button>
-    </nav>
+    // =====================================================
+    // CONFIGURACIÓN DE FIREBASE (AmigAPP)
+    // =====================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBGqOla0OF3-Gcnadowisf73Ng66p2higI",
+      authDomain: "amigapp-d1e85.firebaseapp.com",
+      projectId: "amigapp-d1e85",
+      storageBucket: "amigapp-d1e85.firebasestorage.app",
+      messagingSenderId: "174330516022",
+      appId: "1:174330516022:web:7cab20c5e25ebf8973fe97",
+      measurementId: "G-5TWYZQT6Q9"
+    };
 
-    <!-- ==================== TAB: REGISTRAR ==================== -->
-    <main id="tab-registro" class="tab-content space-y-5">
-      <section class="glass-card rounded-3xl p-5 sm:p-7 shadow-xl">
-        <div class="mb-5">
-          <h2 class="text-lg sm:text-xl font-bold text-white">¿Cómo te sientes ahora?</h2>
-          <p class="text-xs sm:text-sm text-slate-400">Sin filtros ni juicios. Todo se guarda de forma privada en este dispositivo.</p>
-        </div>
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
 
-        <form id="entry-form" class="space-y-6">
-          <!-- Mood Selector -->
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Estado de ánimo *</label>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="mood-selector">
-              <button type="button" data-mood="feliz" onclick="selectMood('feliz')" class="mood-btn flex flex-col items-center gap-1.5 py-4 px-3 rounded-2xl border border-slate-700 bg-slate-900/70 hover:border-emerald-400/60">
-                <span class="text-3xl">😊</span>
-                <span class="text-sm font-bold text-white">Feliz</span>
-              </button>
-              <button type="button" data-mood="enojado" onclick="selectMood('enojado')" class="mood-btn flex flex-col items-center gap-1.5 py-4 px-3 rounded-2xl border border-slate-700 bg-slate-900/70 hover:border-rose-400/60">
-                <span class="text-3xl">😠</span>
-                <span class="text-sm font-bold text-white">Enojado</span>
-              </button>
-              <button type="button" data-mood="triste" onclick="selectMood('triste')" class="mood-btn flex flex-col items-center gap-1.5 py-4 px-3 rounded-2xl border border-slate-700 bg-slate-900/70 hover:border-sky-400/60">
-                <span class="text-3xl">😢</span>
-                <span class="text-sm font-bold text-white">Triste</span>
-              </button>
-              <button type="button" data-mood="meh" onclick="selectMood('meh')" class="mood-btn flex flex-col items-center gap-1.5 py-4 px-3 rounded-2xl border border-slate-700 bg-slate-900/70 hover:border-amber-400/60">
-                <span class="text-3xl">😐</span>
-                <span class="text-sm font-bold text-white">Meh</span>
-              </button>
-            </div>
-          </div>
+    let currentUser = null;
+    let unsubscribeAppDoc = null;
 
-          <!-- Intensity Slider -->
-          <div class="bg-slate-900/60 border border-slate-700/70 rounded-2xl p-4">
-            <div class="flex items-center justify-between mb-2">
-              <label for="entry-intensity" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Intensidad emocional</label>
-              <span id="intensity-display" class="text-base font-extrabold text-emerald-400">5 / 10</span>
-            </div>
-            <input id="entry-intensity" type="range" min="1" max="10" value="5" oninput="updateIntensityLabel(this.value)" class="w-full accent-emerald-400 cursor-pointer">
-            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-              <span>1 · Leve</span>
-              <span>5 · Moderada</span>
-              <span>10 · Muy intensa</span>
-            </div>
-          </div>
-
-          <!-- Trigger / Context Tags -->
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Contexto o detonante <span class="font-normal normal-case text-slate-500">(puedes elegir varios)</span></label>
-            <div class="flex flex-wrap gap-2" id="tags-container">
-              <!-- Populated by JS -->
-            </div>
-          </div>
-
-          <!-- Situation / Event -->
-          <div>
-            <label for="entry-situation" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">¿Qué pasó o qué situación lo activó?</label>
-            <input id="entry-situation" type="text" maxlength="180" placeholder="Ej: Reunión tensa, conversación con mi pareja, dormí poco..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
-          </div>
-
-          <!-- Free-form Thoughts / Notes -->
-          <div>
-            <label for="entry-notes" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Pensamientos o desahogo libre</label>
-            <textarea id="entry-notes" rows="4" placeholder="Escribe lo que se te vino a la mente, cómo reaccionaste o qué necesitas..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 resize-y"></textarea>
-          </div>
-
-          <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-sky-400 hover:from-emerald-400 hover:to-sky-300 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition">
-            Guardar en AmigAPP
-          </button>
-        </form>
-      </section>
-    </main>
-
-    <!-- ==================== TAB: HISTORIAL ==================== -->
-    <main id="tab-historial" class="tab-content hidden space-y-5">
-      <section class="glass-card rounded-3xl p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-lg font-bold text-white">Tu línea de tiempo</h2>
-            <p class="text-xs text-slate-400">Filtra por emoción o busca una palabra clave.</p>
-          </div>
-          <span id="history-count" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0 entradas</span>
-        </div>
-
-        <!-- Filters -->
-        <div class="flex flex-col sm:flex-row gap-3 mb-5">
-          <div class="flex flex-wrap gap-1.5" id="history-mood-filters">
-            <button type="button" onclick="setHistoryFilter('todos')" data-filter="todos" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold border border-emerald-500/60 bg-emerald-500/20 text-emerald-300 transition">Todos</button>
-            <button type="button" onclick="setHistoryFilter('feliz')" data-filter="feliz" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-300 transition">😊 Feliz</button>
-            <button type="button" onclick="setHistoryFilter('enojado')" data-filter="enojado" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-300 transition">😠 Enojado</button>
-            <button type="button" onclick="setHistoryFilter('triste')" data-filter="triste" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-300 transition">😢 Triste</button>
-            <button type="button" onclick="setHistoryFilter('meh')" data-filter="meh" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-300 transition">😐 Meh</button>
-          </div>
-          <input id="history-search" type="search" oninput="renderHistory()" placeholder="Buscar en notas o situación..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
-        </div>
-
-        <div id="history-list" class="space-y-3">
-          <!-- Populated by JS -->
-        </div>
-      </section>
-    </main>
-
-    <!-- ==================== TAB: TENDENCIAS ==================== -->
-    <main id="tab-tendencias" class="tab-content hidden space-y-5">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <section class="glass-card rounded-3xl p-5">
-          <h3 class="text-base font-bold text-white mb-1">Distribución de emociones</h3>
-          <p class="text-xs text-slate-400 mb-4">Frecuencia según todos tus registros.</p>
-          <div class="relative h-64">
-            <canvas id="moodPieChart"></canvas>
-          </div>
-        </section>
-
-        <section class="glass-card rounded-3xl p-5">
-          <h3 class="text-base font-bold text-white mb-1">Detonantes más frecuentes</h3>
-          <p class="text-xs text-slate-400 mb-4">Contextos que aparecen con mayor repetición.</p>
-          <div class="relative h-64">
-            <canvas id="triggersBarChart"></canvas>
-          </div>
-        </section>
-      </div>
-
-      <section class="glass-card rounded-3xl p-5">
-        <h3 class="text-base font-bold text-white mb-1">Intensidad emocional en el tiempo</h3>
-        <p class="text-xs text-slate-400 mb-4">Promedio diario de intensidad (escala 1–10).</p>
-        <div class="relative h-64 sm:h-72">
-          <canvas id="intensityLineChart"></canvas>
-        </div>
-      </section>
-    </main>
-
-    <!-- ==================== TAB: REPORTE PARA PSICÓLOGO ==================== -->
-    <main id="tab-reporte" class="tab-content hidden space-y-5">
-      <!-- Report Controls -->
-      <section class="no-print glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-          <div class="flex flex-wrap items-end gap-3">
-            <div>
-              <label for="report-range" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Rango de fechas</label>
-              <select id="report-range" onchange="onReportRangeChange()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-400">
-                <option value="7">Últimos 7 días</option>
-                <option value="30" selected>Últimos 30 días</option>
-                <option value="all">Todo el historial</option>
-                <option value="custom">Personalizado</option>
-              </select>
-            </div>
-            <div id="custom-dates" class="hidden flex items-end gap-2">
-              <div>
-                <label for="report-from" class="block text-[11px] text-slate-400 mb-1">Desde</label>
-                <input id="report-from" type="date" onchange="renderReport()" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white">
-              </div>
-              <div>
-                <label for="report-to" class="block text-[11px] text-slate-400 mb-1">Hasta</label>
-                <input id="report-to" type="date" onchange="renderReport()" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white">
-              </div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="copyReportSummary()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">
-              📋 Copiar resumen
-            </button>
-            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-400 hover:from-emerald-400 hover:to-sky-300 text-slate-950 text-xs font-extrabold transition">
-              🖨️ Imprimir / Guardar como PDF
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Printable Report Sheet -->
-      <section class="report-paper glass-card rounded-3xl p-6 sm:p-8 shadow-xl">
-        <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-700/80 mb-6">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">AmigAPP — Reporte de Seguimiento Emocional</h2>
-            <p class="report-muted text-xs sm:text-sm text-slate-400 mt-1">Resumen estructurado para acompañamiento psicológico</p>
-          </div>
-          <div class="text-left sm:text-right text-xs">
-            <p id="report-period-label" class="font-semibold text-emerald-400">Últimos 30 días</p>
-            <p id="report-generated-label" class="report-muted text-slate-400 mt-0.5"></p>
-          </div>
-        </div>
-
-        <!-- KPIs -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-          <div class="report-box bg-slate-900/70 border border-slate-700/70 rounded-2xl p-3.5">
-            <p class="report-muted text-[11px] uppercase tracking-wider text-slate-400">Registros</p>
-            <p id="rep-total" class="text-2xl font-extrabold mt-1">0</p>
-          </div>
-          <div class="report-box bg-slate-900/70 border border-slate-700/70 rounded-2xl p-3.5">
-            <p class="report-muted text-[11px] uppercase tracking-wider text-slate-400">Emoción predominante</p>
-            <p id="rep-top-mood" class="text-lg font-extrabold mt-1">—</p>
-          </div>
-          <div class="report-box bg-slate-900/70 border border-slate-700/70 rounded-2xl p-3.5">
-            <p class="report-muted text-[11px] uppercase tracking-wider text-slate-400">Intensidad promedio</p>
-            <p id="rep-avg-intensity" class="text-2xl font-extrabold mt-1">—</p>
-          </div>
-          <div class="report-box bg-slate-900/70 border border-slate-700/70 rounded-2xl p-3.5">
-            <p class="report-muted text-[11px] uppercase tracking-wider text-slate-400">Detonante principal</p>
-            <p id="rep-top-trigger" class="text-lg font-extrabold mt-1">—</p>
-          </div>
-        </div>
-
-        <!-- Distribution & Triggers -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          <div class="report-box bg-slate-900/60 border border-slate-700/70 rounded-2xl p-4">
-            <h3 class="text-sm font-bold mb-3">Distribución porcentual</h3>
-            <div id="rep-distribution" class="space-y-2 text-xs"></div>
-          </div>
-          <div class="report-box bg-slate-900/60 border border-slate-700/70 rounded-2xl p-4">
-            <h3 class="text-sm font-bold mb-3">Detonantes recurrentes</h3>
-            <div id="rep-triggers" class="space-y-2 text-xs"></div>
-          </div>
-        </div>
-
-        <!-- Chronological Key Notes -->
-        <div>
-          <h3 class="text-sm font-bold mb-3">Registro cronológico de situaciones y pensamientos</h3>
-          <div id="rep-entries" class="space-y-2.5 text-xs"></div>
-        </div>
-      </section>
-    </main>
-
-  </div>
-
-  <script>
-    const STORAGE_KEY = 'amigapp_entries_v1';
     const TAG_OPTIONS = ['Trabajo', 'Familia', 'Relación', 'Salud', 'Finanzas', 'Descanso', 'Otro'];
 
     const MOODS = {
@@ -381,7 +133,7 @@
       meh: { label: 'Meh', emoji: '😐', color: '#f59e0b', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40' }
     };
 
-    let entries = loadEntries();
+    let entries = [];
     let selectedMood = 'feliz';
     let selectedTags = new Set();
     let historyFilter = 'todos';
@@ -391,486 +143,160 @@
     let triggersBarChart = null;
     let intensityLineChart = null;
 
-    function loadEntries() {
+    function setSyncStatus(status, label) {
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      if (!dot || !text) return;
+      text.textContent = label;
+      dot.className = 'w-2 h-2 rounded-full ';
+      if (status === 'synced') dot.className += 'bg-emerald-400';
+      else if (status === 'syncing') dot.className += 'bg-amber-400 animate-pulse';
+      else dot.className += 'bg-rose-500';
+    }
+
+    async function saveEntries() {
+      if (!currentUser) return;
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        console.error('Error leyendo localStorage:', e);
-        return [];
-      }
-    }
-
-    function saveEntries() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      } catch (e) {
-        console.error('Error guardando en localStorage:', e);
-        showToast('No se pudo guardar en el navegador', 'error');
-      }
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-2xl text-xs font-semibold shadow-xl border backdrop-blur-md transition-all duration-300 ${
-        type === 'error'
-          ? 'bg-rose-950/90 border-rose-500/50 text-rose-200'
-          : 'bg-slate-900/95 border-emerald-500/40 text-emerald-200'
-      }`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-6px)';
-        setTimeout(() => el.remove(), 300);
-      }, 2800);
-    }
-
-    function openConfirmModal(title, message, onConfirm) {
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-message').textContent = message;
-      confirmCallback = onConfirm;
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeConfirmModal() {
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      confirmCallback = null;
-    }
-
-    document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
-    document.getElementById('modal-confirm').addEventListener('click', () => {
-      if (typeof confirmCallback === 'function') confirmCallback();
-      closeConfirmModal();
-    });
-
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('tab-active'));
-      document.getElementById(`tab-${tab}`).classList.remove('hidden');
-      document.getElementById(`tab-btn-${tab}`).classList.add('tab-active');
-
-      if (tab === 'historial') renderHistory();
-      if (tab === 'tendencias') renderCharts();
-      if (tab === 'reporte') renderReport();
-    }
-
-    function renderTagOptions() {
-      const container = document.getElementById('tags-container');
-      container.innerHTML = TAG_OPTIONS.map(tag => {
-        const active = selectedTags.has(tag);
-        return `
-          <button type="button" onclick="toggleTag('${tag}')" class="tag-pill ${active ? 'selected' : ''} px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-700 bg-slate-900/70 text-slate-300 hover:border-sky-400/60 transition">
-            ${tag}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function toggleTag(tag) {
-      if (selectedTags.has(tag)) selectedTags.delete(tag);
-      else selectedTags.add(tag);
-      renderTagOptions();
-    }
-
-    function selectMood(mood) {
-      selectedMood = mood;
-      document.querySelectorAll('.mood-btn').forEach(btn => {
-        const isSelected = btn.dataset.mood === mood;
-        btn.classList.toggle('selected', isSelected);
-        btn.classList.toggle('border-emerald-400', isSelected && mood === 'feliz');
-        btn.classList.toggle('bg-emerald-500/15', isSelected && mood === 'feliz');
-        btn.classList.toggle('border-rose-400', isSelected && mood === 'enojado');
-        btn.classList.toggle('bg-rose-500/15', isSelected && mood === 'enojado');
-        btn.classList.toggle('border-sky-400', isSelected && mood === 'triste');
-        btn.classList.toggle('bg-sky-500/15', isSelected && mood === 'triste');
-        btn.classList.toggle('border-amber-400', isSelected && mood === 'meh');
-        btn.classList.toggle('bg-amber-500/15', isSelected && mood === 'meh');
-        if (!isSelected) {
-          btn.classList.add('border-slate-700', 'bg-slate-900/70');
-        } else {
-          btn.classList.remove('border-slate-700', 'bg-slate-900/70');
-        }
-      });
-    }
-
-    function updateIntensityLabel(val) {
-      document.getElementById('intensity-display').textContent = `${val} / 10`;
-    }
-
-    document.getElementById('entry-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const intensity = parseInt(document.getElementById('entry-intensity').value, 10) || 5;
-      const situation = document.getElementById('entry-situation').value.trim();
-      const notes = document.getElementById('entry-notes').value.trim();
-
-      const entry = {
-        id: Date.now(),
-        createdAt: new Date().toISOString(),
-        mood: selectedMood,
-        intensity,
-        tags: Array.from(selectedTags),
-        situation,
-        notes
-      };
-
-      entries.unshift(entry);
-      saveEntries();
-
-      // Reset form
-      selectedTags.clear();
-      renderTagOptions();
-      document.getElementById('entry-intensity').value = 5;
-      updateIntensityLabel(5);
-      document.getElementById('entry-situation').value = '';
-      document.getElementById('entry-notes').value = '';
-      showToast('Registro guardado en AmigAPP');
-    });
-
-    function setHistoryFilter(filter) {
-      historyFilter = filter;
-      document.querySelectorAll('.filter-pill').forEach(btn => {
-        const active = btn.dataset.filter === filter;
-        btn.className = `filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
-          active
-            ? 'border-emerald-500/60 bg-emerald-500/20 text-emerald-300'
-            : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
-        }`;
-      });
-      renderHistory();
-    }
-
-    function formatDateTime(iso) {
-      const d = new Date(iso);
-      return d.toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' }) +
-        ' · ' + d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
-    }
-
-    function escapeHTML(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderHistory() {
-      const query = (document.getElementById('history-search').value || '').toLowerCase().trim();
-      const filtered = entries.filter(item => {
-        if (historyFilter !== 'todos' && item.mood !== historyFilter) return false;
-        if (query) {
-          const hay = `${item.situation} ${item.notes} ${(item.tags || []).join(' ')}`.toLowerCase();
-          return hay.includes(query);
-        }
-        return true;
-      });
-
-      document.getElementById('history-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'entrada' : 'entradas'}`;
-      const list = document.getElementById('history-list');
-
-      if (!filtered.length) {
-        list.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">No hay registros que coincidan con tu búsqueda.</div>`;
-        return;
-      }
-
-      list.innerHTML = filtered.map(item => {
-        const m = MOODS[item.mood] || MOODS.meh;
-        const tagsHTML = (item.tags || []).map(t => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300">${escapeHTML(t)}</span>`).join('');
-        return `
-          <article class="bg-slate-900/70 border border-slate-700/70 rounded-2xl p-4">
-            <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
-              <div class="flex items-center gap-2">
-                <span class="text-2xl">${m.emoji}</span>
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-sm font-bold text-white">${m.label}</span>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${m.badge}">Intensidad ${item.intensity}/10</span>
-                  </div>
-                  <p class="text-[11px] text-slate-400">${formatDateTime(item.createdAt)}</p>
-                </div>
-              </div>
-              <button type="button" onclick="confirmDeleteEntry(${item.id})" class="px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition">Eliminar</button>
-            </div>
-            ${item.situation ? `<p class="text-sm font-semibold text-slate-200 mb-1">${escapeHTML(item.situation)}</p>` : ''}
-            ${item.notes ? `<p class="text-xs sm:text-sm text-slate-300 whitespace-pre-line mb-2">${escapeHTML(item.notes)}</p>` : ''}
-            ${tagsHTML ? `<div class="flex flex-wrap gap-1.5 pt-1">${tagsHTML}</div>` : ''}
-          </article>
-        `;
-      }).join('');
-    }
-
-    function confirmDeleteEntry(id) {
-      openConfirmModal('Eliminar registro', '¿Seguro que quieres borrar esta entrada de tu bitácora?', () => {
-        entries = entries.filter(e => e.id !== id);
-        saveEntries();
-        renderHistory();
-        showToast('Entrada eliminada');
-      });
-    }
-
-    function renderCharts() {
-      const moodCounts = { feliz: 0, enojado: 0, triste: 0, meh: 0 };
-      const triggerCounts = {};
-      const byDay = {};
-
-      entries.forEach(item => {
-        if (moodCounts[item.mood] !== undefined) moodCounts[item.mood]++;
-        (item.tags || []).forEach(tag => {
-          triggerCounts[tag] = (triggerCounts[tag] || 0) + 1;
+        setSyncStatus('syncing', 'Guardando...');
+        const appDocRef = doc(db, 'users', currentUser.uid, 'data', 'amigapp');
+        await setDoc(appDocRef, {
+          entries,
+          updatedAt: new Date().toISOString()
         });
-        const dayKey = item.createdAt.slice(0, 10);
-        if (!byDay[dayKey]) byDay[dayKey] = [];
-        byDay[dayKey].push(item.intensity);
-      });
-
-      if (moodPieChart) moodPieChart.destroy();
-      moodPieChart = new Chart(document.getElementById('moodPieChart'), {
-        type: 'doughnut',
-        data: {
-          labels: Object.values(MOODS).map(m => `${m.emoji} ${m.label}`),
-          datasets: [{
-            data: Object.keys(MOODS).map(k => moodCounts[k]),
-            backgroundColor: Object.values(MOODS).map(m => m.color),
-            borderColor: '#0f172a',
-            borderWidth: 2
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 } } } }
-        }
-      });
-
-      const triggerEntries = Object.entries(triggerCounts).sort((a, b) => b[1] - a[1]);
-      if (triggersBarChart) triggersBarChart.destroy();
-      triggersBarChart = new Chart(document.getElementById('triggersBarChart'), {
-        type: 'bar',
-        data: {
-          labels: triggerEntries.length ? triggerEntries.map(x => x[0]) : ['Sin datos'],
-          datasets: [{
-            label: 'Veces registrado',
-            data: triggerEntries.length ? triggerEntries.map(x => x[1]) : [0],
-            backgroundColor: '#38bdf8',
-            borderRadius: 8
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
-            y: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: 'rgba(51,65,85,0.35)' } }
-          }
-        }
-      });
-
-      const sortedDays = Object.keys(byDay).sort();
-      const avgData = sortedDays.map(d => {
-        const arr = byDay[d];
-        return Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 10) / 10;
-      });
-
-      if (intensityLineChart) intensityLineChart.destroy();
-      intensityLineChart = new Chart(document.getElementById('intensityLineChart'), {
-        type: 'line',
-        data: {
-          labels: sortedDays.length ? sortedDays : ['Sin datos'],
-          datasets: [{
-            label: 'Intensidad promedio',
-            data: avgData.length ? avgData : [0],
-            borderColor: '#10b981',
-            backgroundColor: 'rgba(16, 185, 129, 0.15)',
-            borderWidth: 3,
-            fill: true,
-            tension: 0.35
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#cbd5e1' } } },
-          scales: {
-            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51,65,85,0.35)' } },
-            y: { min: 0, max: 10, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51,65,85,0.35)' } }
-          }
-        }
-      });
-    }
-
-    function onReportRangeChange() {
-      const range = document.getElementById('report-range').value;
-      document.getElementById('custom-dates').classList.toggle('hidden', range !== 'custom');
-      renderReport();
-    }
-
-    function getFilteredReportEntries() {
-      const range = document.getElementById('report-range').value;
-      const now = new Date();
-      let label = 'Todo el historial';
-
-      const filtered = entries.filter(item => {
-        const d = new Date(item.createdAt);
-        if (range === '7') {
-          label = 'Últimos 7 días';
-          return (now - d) <= 7 * 86400000;
-        }
-        if (range === '30') {
-          label = 'Últimos 30 días';
-          return (now - d) <= 30 * 86400000;
-        }
-        if (range === 'custom') {
-          const from = document.getElementById('report-from').value;
-          const to = document.getElementById('report-to').value;
-          label = `${from || 'Inicio'} a ${to || 'Hoy'}`;
-          if (from && item.createdAt.slice(0, 10) < from) return false;
-          if (to && item.createdAt.slice(0, 10) > to) return false;
-          return true;
-        }
-        return true;
-      });
-
-      return { filtered, label };
-    }
-
-    function renderReport() {
-      const { filtered, label } = getFilteredReportEntries();
-      document.getElementById('report-period-label').textContent = label;
-      document.getElementById('report-generated-label').textContent = `Generado el ${new Date().toLocaleDateString('es-CL', { day: '2-digit', month: 'long', year: 'numeric' })}`;
-      document.getElementById('rep-total').textContent = filtered.length;
-
-      if (!filtered.length) {
-        document.getElementById('rep-top-mood').textContent = '—';
-        document.getElementById('rep-avg-intensity').textContent = '—';
-        document.getElementById('rep-top-trigger').textContent = '—';
-        document.getElementById('rep-distribution').innerHTML = `<p class="report-muted text-slate-400">Sin datos en este período.</p>`;
-        document.getElementById('rep-triggers').innerHTML = `<p class="report-muted text-slate-400">Sin detonantes registrados.</p>`;
-        document.getElementById('rep-entries').innerHTML = `<p class="report-muted text-slate-400">No hay entradas para mostrar.</p>`;
-        return;
-      }
-
-      const moodCounts = { feliz: 0, enojado: 0, triste: 0, meh: 0 };
-      const triggerCounts = {};
-      let sumIntensity = 0;
-
-      filtered.forEach(item => {
-        moodCounts[item.mood] = (moodCounts[item.mood] || 0) + 1;
-        sumIntensity += item.intensity;
-        (item.tags || []).forEach(t => triggerCounts[t] = (triggerCounts[t] || 0) + 1);
-      });
-
-      const topMoodKey = Object.entries(moodCounts).sort((a, b) => b[1] - a[1])[0][0];
-      const topTriggerEntry = Object.entries(triggerCounts).sort((a, b) => b[1] - a[1])[0];
-
-      document.getElementById('rep-top-mood').textContent = `${MOODS[topMoodKey].emoji} ${MOODS[topMoodKey].label}`;
-      document.getElementById('rep-avg-intensity').textContent = `${(sumIntensity / filtered.length).toFixed(1)} / 10`;
-      document.getElementById('rep-top-trigger').textContent = topTriggerEntry ? topTriggerEntry[0] : '—';
-
-      document.getElementById('rep-distribution').innerHTML = Object.entries(MOODS).map(([k, m]) => {
-        const count = moodCounts[k] || 0;
-        const pct = Math.round((count / filtered.length) * 100);
-        return `
-          <div class="flex items-center justify-between gap-3">
-            <span>${m.emoji} ${m.label}</span>
-            <span class="font-bold">${count} (${pct}%)</span>
-          </div>
-        `;
-      }).join('');
-
-      const sortedTriggers = Object.entries(triggerCounts).sort((a, b) => b[1] - a[1]);
-      document.getElementById('rep-triggers').innerHTML = sortedTriggers.length
-        ? sortedTriggers.map(([tag, c]) => `<div class="flex items-center justify-between"><span>${escapeHTML(tag)}</span><span class="font-bold">${c} veces</span></div>`).join('')
-        : `<p class="report-muted text-slate-400">Sin detonantes marcados.</p>`;
-
-      document.getElementById('rep-entries').innerHTML = filtered.map(item => {
-        const m = MOODS[item.mood] || MOODS.meh;
-        return `
-          <div class="report-box bg-slate-900/50 border border-slate-700/60 rounded-xl p-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-              <span class="font-bold">${m.emoji} ${m.label} (Intensidad ${item.intensity}/10)</span>
-              <span class="report-muted text-[11px] text-slate-400">${formatDateTime(item.createdAt)}</span>
-            </div>
-            ${item.situation ? `<p class="font-semibold mb-0.5">${escapeHTML(item.situation)}</p>` : ''}
-            ${item.notes ? `<p class="report-muted text-slate-300 whitespace-pre-line">${escapeHTML(item.notes)}</p>` : ''}
-            ${(item.tags || []).length ? `<p class="report-muted text-[11px] text-slate-400 mt-1">Contexto: ${item.tags.map(escapeHTML).join(', ')}</p>` : ''}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function copyReportSummary() {
-      const { filtered, label } = getFilteredReportEntries();
-      if (!filtered.length) {
-        showToast('No hay entradas para copiar', 'error');
-        return;
-      }
-      const lines = [
-        `AmigAPP — Reporte de Seguimiento Emocional (${label})`,
-        `Total de registros: ${filtered.length}`,
-        ''
-      ];
-      filtered.forEach(item => {
-        const m = MOODS[item.mood] || MOODS.meh;
-        lines.push(`• [${formatDateTime(item.createdAt)}] ${m.emoji} ${m.label} (${item.intensity}/10)${item.situation ? ' — ' + item.situation : ''}`);
-        if (item.notes) lines.push(`  Nota: ${item.notes}`);
-        if ((item.tags || []).length) lines.push(`  Contexto: ${item.tags.join(', ')}`);
-      });
-
-      const ta = document.createElement('textarea');
-      ta.value = lines.join('\n');
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Resumen copiado al portapapeles');
+        setSyncStatus('synced', 'Sincronizado');
       } catch (e) {
-        showToast('No se pudo copiar el resumen', 'error');
+        console.error('Error guardando en Firestore:', e);
+        setSyncStatus('error', 'Error al guardar');
+        showToast('No se pudo guardar en la nube', 'error');
       }
-      document.body.removeChild(ta);
     }
 
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `amigapp_respaldo_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Respaldo JSON exportado');
-    }
+    function subscribeToUserData(uid) {
+      if (unsubscribeAppDoc) unsubscribeAppDoc();
+      const appDocRef = doc(db, 'users', uid, 'data', 'amigapp');
+      setSyncStatus('syncing', 'Conectando...');
 
-    function importBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed)) throw new Error('Formato inválido');
-          entries = parsed;
-          saveEntries();
+      unsubscribeAppDoc = onSnapshot(
+        appDocRef,
+        (snap) => {
+          if (snap.exists() && Array.isArray(snap.data().entries)) {
+            entries = snap.data().entries;
+          } else {
+            entries = [];
+          }
           renderHistory();
-          showToast(`Respaldo importado (${entries.length} registros)`);
-        } catch (err) {
-          showToast('Archivo JSON inválido', 'error');
+          if (!document.getElementById('tab-tendencias').classList.contains('hidden')) {
+            renderCharts();
+          }
+          if (!document.getElementById('tab-reporte').classList.contains('hidden')) {
+            renderReport();
+          }
+          setSyncStatus('synced', 'Sincronizado');
+        },
+        (err) => {
+          console.error('Error escuchando Firestore:', err);
+          setSyncStatus('error', 'Error sync');
+          showToast('Error sincronizando con la nube', 'error');
         }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
+      );
     }
+
+    function updateUserProfileUI(user) {
+      const nameEl = document.getElementById('user-name');
+      const photoEl = document.getElementById('user-photo');
+      const initialsEl = document.getElementById('user-initials');
+      const displayName = user.displayName || user.email || 'Usuario';
+      nameEl.textContent = displayName;
+
+      if (user.photoURL) {
+        photoEl.src = user.photoURL;
+        photoEl.classList.remove('hidden');
+        initialsEl.classList.add('hidden');
+      } else {
+        photoEl.classList.add('hidden');
+        initialsEl.classList.remove('hidden');
+        initialsEl.textContent = displayName.split(' ').map(p => p[0]).join('').substring(0, 2).toUpperCase() || 'U';
+      }
+    }
+
+    window.signInWithGoogle = async function() {
+      const errorEl = document.getElementById('login-error');
+      const btn = document.getElementById('google-signin-btn');
+      errorEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        console.error('Error al iniciar sesión con Google:', err);
+        let msg = 'No se pudo iniciar sesión con Google. Inténtalo nuevamente.';
+        if (err.code === 'auth/popup-blocked') {
+          msg = 'Tu navegador bloqueó la ventana emergente de Google. Permite los popups para este sitio y vuelve a intentarlo.';
+        } else if (err.code === 'auth/popup-closed-by-user') {
+          msg = 'Cerraste la ventana de inicio de sesión antes de completar el acceso.';
+        } else if (err.code === 'auth/unauthorized-domain') {
+          msg = 'Este dominio aún no está autorizado en Firebase Authentication (Configuración → Dominios autorizados).';
+        }
+        errorEl.textContent = msg;
+        errorEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70');
+      }
+    };
+
+    window.signOutUser = async function() {
+      try {
+        if (unsubscribeAppDoc) {
+          unsubscribeAppDoc();
+          unsubscribeAppDoc = null;
+        }
+        await signOut(auth);
+        showToast('Sesión cerrada');
+      } catch (err) {
+        console.error('Error cerrando sesión:', err);
+        showToast('No se pudo cerrar sesión', 'error');
+      }
+    };
+<!-- ... existing code ... -->
+    // Expose handlers to inline HTML events (module scope)
+    window.switchTab = switchTab;
+    window.toggleTag = toggleTag;
+    window.selectMood = selectMood;
+    window.updateIntensityLabel = updateIntensityLabel;
+    window.setHistoryFilter = setHistoryFilter;
+    window.confirmDeleteEntry = confirmDeleteEntry;
+    window.onReportRangeChange = onReportRangeChange;
+    window.copyReportSummary = copyReportSummary;
+    window.exportBackup = exportBackup;
+    window.importBackup = importBackup;
+    window.renderHistory = renderHistory;
+    window.renderReport = renderReport;
 
     // Init
     selectMood('feliz');
     renderTagOptions();
-    renderHistory();
-    renderReport();
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const loginEl = document.getElementById('login-screen');
+      const appEl = document.getElementById('app-container');
+      if (user) {
+        loginEl.classList.add('hidden');
+        appEl.classList.remove('hidden');
+        updateUserProfileUI(user);
+        subscribeToUserData(user.uid);
+      } else {
+        if (unsubscribeAppDoc) {
+          unsubscribeAppDoc();
+          unsubscribeAppDoc = null;
+        }
+        entries = [];
+        appEl.classList.add('hidden');
+        loginEl.classList.remove('hidden');
+      }
+    });
   </script>
 </body>
 </html>
