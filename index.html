@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AmigAPP — Tu espacio seguro entre sesiones</title>
 
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>" />
   <link rel="stylesheet" href="./css/theme.css" />
   <link rel="stylesheet" href="./css/styles.css" />
   <link rel="stylesheet" href="./css/print.css" media="print" />
@@ -244,7 +245,7 @@
       </div>
     </section>
 
-    <!-- TAB: Profile (Nueva vista) -->
+    <!-- TAB: Profile -->
     <section id="tab-profile" class="tab-panel no-print">
       <div class="card profile-hero">
         <img id="profile-avatar" src="" alt="Avatar" class="avatar avatar--xl hidden" />
@@ -261,3 +262,88 @@
       <div class="report-stats">
         <div class="stat-box">
           <div id="profile-stat-total" class="stat-val">0</div>
+          <div class="stat-lbl">Registros totales</div>
+        </div>
+        <div class="stat-box">
+          <div id="profile-stat-mood" class="stat-val">—</div>
+          <div class="stat-lbl">Ánimo más frecuente</div>
+        </div>
+        <div class="stat-box">
+          <div id="profile-stat-last" class="stat-val">—</div>
+          <div class="stat-lbl">Último registro</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Datos de acompañamiento</h3>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="profile-nickname">Nombre preferido / apodo</label>
+            <input id="profile-nickname" type="text" class="input-field" placeholder="Cómo quieres aparecer en tu reporte" />
+          </div>
+          <div class="form-group">
+            <label for="profile-psychologist">Nombre de tu psicólogo/a (opcional)</label>
+            <input id="profile-psychologist" type="text" class="input-field" placeholder="Ej: Dra. Camila Pérez" />
+          </div>
+        </div>
+        <button id="save-profile-btn" class="btn-primary">Guardar perfil</button>
+      </div>
+
+      <div class="card">
+        <h3>Preferencias y datos</h3>
+        <div class="profile-actions-row">
+          <button id="profile-theme-btn" class="btn-secondary">Alternar Claro / Oscuro</button>
+          <button id="profile-session-btn" class="btn-secondary">Programar próxima sesión</button>
+          <button id="profile-export-btn" class="btn-secondary">Exportar respaldo JSON</button>
+          <button id="logout-btn" class="btn-danger">Cerrar sesión</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ================= MODAL: CONFIRM DELETE ================= -->
+  <div id="confirm-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h3>¿Confirmar acción?</h3>
+      <p id="confirm-message">Esta acción no se puede deshacer.</p>
+      <div class="modal-actions">
+        <button id="confirm-cancel-btn" class="btn-secondary">Cancelar</button>
+        <button id="confirm-ok-btn" class="btn-danger">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: NEXT SESSION ================= -->
+  <div id="session-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h3>Programar próxima sesión</h3>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="session-date-input">Fecha</label>
+          <input id="session-date-input" type="date" class="input-field" />
+        </div>
+        <div class="form-group">
+          <label for="session-time-input">Hora</label>
+          <input id="session-time-input" type="time" class="input-field" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="session-mode-input">Modalidad</label>
+        <select id="session-mode-input" class="input-field">
+          <option value="online">Online (Meet / Zoom)</option>
+          <option value="presencial">Presencial</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="session-link-input">Enlace o dirección (opcional)</label>
+        <input id="session-link-input" type="text" class="input-field" placeholder="https://meet.google.com/..." />
+      </div>
+      <div class="form-group">
+        <label for="session-note-input">Enfoque de la sesión (opcional)</label>
+        <input id="session-note-input" type="text" class="input-field" placeholder="Ej: Revisar detonantes laborales" />
+      </div>
+      <div class="modal-actions">
+        <button id="session-clear-btn" class="btn-danger">Quitar</button>
+        <button id="session-cancel-btn" class="btn-secondary">Cancelar</button>
+        <button id="session-save-btn" class="btn-primary">Guardar
