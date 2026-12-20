@@ -89,10 +89,10 @@ function renderHistory() {
 
   $("history-list").innerHTML = list.length
     ? list.map((e) => {
-        const m = MOOD_META[e.mood] || MOOD_META.meh;
-        const dt = new Date(e.createdAt).toLocaleString("es-CL", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-        const tags = (e.tags || []).map((t) => `<span class="tag-chip">${t}</span>`).join("");
-        return `
+      const m = MOOD_META[e.mood] || MOOD_META.meh;
+      const dt = new Date(e.createdAt).toLocaleString("es-CL", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      const tags = (e.tags || []).map((t) => `<span class="tag-chip">${t}</span>`).join("");
+      return `
           <div class="entry-item">
             <div>
               <div class="entry-meta">${dt} · ${m.emoji} ${m.label} · Intensidad ${e.intensity}/10</div>
@@ -101,7 +101,7 @@ function renderHistory() {
             </div>
             <button class="btn-danger" data-delete-id="${e.id}">Borrar</button>
           </div>`;
-      }).join("")
+    }).join("")
     : `<p class="entry-meta">No hay registros que coincidan.</p>`;
 
   document.querySelectorAll("[data-delete-id]").forEach((btn) => {
@@ -158,6 +158,12 @@ async function persist() {
     profile: state.profile || {}
   });
   setSyncStatus("Sincronizado");
+}
+
+function hideSplash() {
+  const splash = $("splash-screen");
+  if (!splash) return;
+  setTimeout(() => splash.classList.add("hide"), 650);
 }
 
 function toggleTheme() {
@@ -226,10 +232,12 @@ watchAuth((user) => {
   if (!user) {
     $("login-screen").classList.remove("hidden");
     $("app-shell").classList.add("hidden");
+    hideSplash(); // <--- aquí
     return;
   }
   $("login-screen").classList.add("hidden");
   $("app-shell").classList.remove("hidden");
+  hideSplash();
 
   setSyncStatus("Conectando...");
   state.unsubscribe = subscribeUserData(
