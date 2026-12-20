@@ -5,12 +5,18 @@ import { renderReport, buildReportText, buildGoogleCalendarUrl } from "./report.
 
 const $ = (id) => document.getElementById(id);
 
-function showToast(msg) {
-  const el = $("toast");
-  el.textContent = msg;
-  el.classList.remove("hidden");
-  setTimeout(() => el.classList.add("hidden"), 2500);
+async function showToast(msg) {
+  const toast = document.createElement("ion-toast");
+  toast.message = msg;
+  toast.duration = 2000;
+  toast.position = "bottom";
+  document.body.appendChild(toast);
+  await toast.present();
 }
+
+$("intensity-range")?.addEventListener("ionInput", (e) => {
+  $("intensity-val").textContent = e.detail.value;
+});
 
 function setSyncStatus(text) {
   const badge = $("sync-badge");
@@ -198,18 +204,18 @@ applyTheme(loadLocalTheme());
 });
 
 // Drawer listeners
-$("menu-open-btn").addEventListener("click", openDrawer);
-$("drawer-close-btn").addEventListener("click", closeDrawer);
-$("drawer-overlay").addEventListener("click", closeDrawer);
-$("drawer-session-btn").addEventListener("click", () => { closeDrawer(); openSessionModal(); });
-$("drawer-export-btn").addEventListener("click", () => { closeDrawer(); exportBackup(); });
-$("drawer-logout-btn").addEventListener("click", async () => { closeDrawer(); if (state.unsubscribe) state.unsubscribe(); await logoutUser(); });
+$("menu-open-btn")?.addEventListener("click", openDrawer);
+$("drawer-close-btn")?.addEventListener("click", closeDrawer);
+$("drawer-overlay")?.addEventListener("click", closeDrawer);
+$("drawer-session-btn")?.addEventListener("click", () => { closeDrawer(); openSessionModal(); });
+$("drawer-export-btn")?.addEventListener("click", () => { closeDrawer(); exportBackup(); });
+$("drawer-logout-btn")?.addEventListener("click", async () => { closeDrawer(); if (state.unsubscribe) state.unsubscribe(); await logoutUser(); });
 
 // Navigation listeners
 document.querySelectorAll(".tab-btn, .drawer-item[data-tab]").forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
-$("go-report-btn").addEventListener("click", () => switchTab("report"));
+$("go-report-btn")?.addEventListener("click", () => switchTab("report"));
 
 // Auth listeners
 $("google-login-btn").addEventListener("click", async () => {
@@ -266,8 +272,8 @@ $("save-profile-btn").addEventListener("click", async () => {
   renderAll();
   showToast("Perfil actualizado");
 });
-$("profile-session-btn").addEventListener("click", openSessionModal);
-$("profile-export-btn").addEventListener("click", exportBackup);
+$("profile-session-btn")?.addEventListener("click", openSessionModal);
+$("profile-export-btn")?.addEventListener("click", exportBackup);
 
 // Mood & tags
 document.querySelectorAll(".mood-btn").forEach((btn) => {
@@ -311,7 +317,7 @@ $("save-entry-btn").addEventListener("click", async () => {
 // History search/filter & backup
 $("search-input").addEventListener("input", renderHistory);
 $("filter-mood").addEventListener("change", renderHistory);
-$("export-json-btn").addEventListener("click", exportBackup);
+$("export-json-btn")?.addEventListener("click", exportBackup);
 
 $("import-json-input").addEventListener("change", async (e) => {
   const file = e.target.files[0];
@@ -371,4 +377,4 @@ $("copy-report-btn").addEventListener("click", async () => {
   await navigator.clipboard.writeText(text);
   showToast("Resumen copiado");
 });
-$("print-report-btn").addEventListener("click", () => window.print());
+$("print-report-btn")?.addEventListener("click", () => window.print());

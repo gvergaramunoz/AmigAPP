@@ -3,398 +3,225 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AmigAPP — Tu espacio seguro entre sesiones</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AmigAPP</title>
 
-  <link rel="icon"
-    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>" />
-  <link rel="stylesheet" href="./css/theme.css" />
-  <link rel="stylesheet" href="./css/styles.css" />
-  <link rel="stylesheet" href="./css/print.css" media="print" />
+  <!-- PWA -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#111412" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 
+  <!-- Ionic Core por CDN -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.esm.js"></script>
+  <script nomodule src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core/css/ionic.bundle.css" />
+
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch((err) => {
-          console.error("Error registrando Service Worker:", err);
-        });
-      });
-    }
-  </script>
 
+  <style>
+    :root {
+      --ion-color-primary: #34694f;
+      --ion-color-primary-rgb: 52, 105, 79;
+      --ion-color-primary-contrast: #ffffff;
+      --ion-color-primary-shade: #2e5c46;
+      --ion-color-primary-tint: #487861;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ion-color-primary: #9cd4b4;
+        --ion-color-primary-contrast: #003824;
+      }
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
 </head>
 
 <body>
-  <!-- ================= SPLASH SCREEN ================= -->
-  <div id="splash-screen" class="splash-screen">
-    <div class="splash-content">
-      <div class="splash-logo">
-        <img src="./icons/icon-192.png" alt="AmigAPP" width="96" height="96" />
-      </div>
-      <h1 class="splash-title">AmigAPP</h1>
-      <p class="splash-subtitle">Tu espacio seguro entre sesiones</p>
-      <div class="splash-loader">
-        <span></span>
-      </div>
-    </div>
-  </div>
-  <!-- ================= LOGIN SCREEN ================= -->
-  <div id="login-screen" class="login-wrapper">
-    <button id="login-theme-btn" class="btn-theme login-theme-btn" title="Cambiar tema">🌙</button>
-    <div class="login-card">
-      <div class="logo-box logo-box--lg">
-        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-          <path d="M8 10h.01M16 10h.01"></path>
-          <path d="M9.5 13a3.5 3.5 0 0 0 5 0"></path>
-        </svg>
-      </div>
-      <h1>AmigAPP</h1>
-      <p class="subtitle">Tu espacio seguro entre sesiones. Registra cómo te sientes y llévalo claro a terapia.</p>
+  <ion-app>
 
-      <button id="google-login-btn" class="btn-google">
-        <svg width="20" height="20" viewBox="0 0 24 24">
-          <path fill="#4285F4"
-            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-          <path fill="#34A853"
-            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-          <path fill="#FBBC05"
-            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-          <path fill="#EA4335"
-            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-        </svg>
-        Continuar con Google
-      </button>
+    <!-- ================= PANTALLA DE LOGIN ================= -->
+    <div id="login-screen" class="ion-page">
+      <ion-content class="ion-padding ion-text-center">
+        <div style="margin-top: 22vh; max-width: 360px; margin-inline: auto;">
+          <img src="./icons/icon-192.png" alt="AmigAPP" width="84" height="84" style="border-radius: 20px;" />
+          <h1 style="font-weight: 700; margin-top: 16px;">AmigAPP</h1>
+          <p style="opacity: 0.75;">Tu espacio seguro entre sesiones.</p>
 
-      <p id="login-error" class="login-error hidden"></p>
-      <p class="login-note">Tus registros son 100% privados y se sincronizan en tiempo real con tu cuenta.</p>
-    </div>
-  </div>
+          <ion-button id="google-login-btn" expand="block" shape="round" style="margin-top: 24px;">
+            <ion-icon slot="start" name="logo-google"></ion-icon>
+            Continuar con Google
+          </ion-button>
 
-  <!-- ================= SIDE DRAWER (☰) ================= -->
-  <div id="drawer-overlay" class="drawer-overlay no-print"></div>
-  <aside id="drawer" class="drawer no-print" aria-label="Menú principal">
-    <div class="drawer-header">
-      <div class="drawer-user">
-        <img id="drawer-avatar" src="" alt="Avatar" class="avatar avatar--lg hidden" />
-        <div class="drawer-user-info">
-          <div id="drawer-name" class="drawer-name">Usuario</div>
-          <div id="drawer-email" class="drawer-email">correo@ejemplo.com</div>
-          <span class="role-badge">Paciente</span>
+          <p id="login-error" class="hidden" style="color: var(--ion-color-danger); margin-top: 12px;"></p>
         </div>
-      </div>
-      <button id="drawer-close-btn" class="btn-icon" aria-label="Cerrar menú">✕</button>
+      </ion-content>
     </div>
 
-    <nav class="drawer-nav">
-      <button class="drawer-item" data-tab="profile">👤 Mi Perfil</button>
-      <button class="drawer-item active" data-tab="register">📝 Registrar</button>
-      <button class="drawer-item" data-tab="history">🗂️ Historial</button>
-      <button class="drawer-item" data-tab="trends">📈 Tendencias</button>
-      <button class="drawer-item" data-tab="report">📄 Reporte Psicólogo</button>
-    </nav>
+    <!-- ================= APP PRINCIPAL ================= -->
+    <div id="app-shell" class="ion-page hidden">
+      <ion-tabs>
 
-    <div class="drawer-divider"></div>
+        <!-- TAB 1: REGISTRAR -->
+        <ion-tab tab="register">
+          <ion-header translucent="true">
+            <ion-toolbar>
+              <ion-title>AmigAPP</ion-title>
+              <ion-buttons slot="end">
+                <ion-button id="theme-toggle-btn">
+                  <ion-icon slot="icon-only" name="contrast-outline"></ion-icon>
+                </ion-button>
+              </ion-buttons>
+            </ion-toolbar>
+          </ion-header>
 
-    <div class="drawer-actions">
-      <button id="drawer-session-btn" class="drawer-item">📅 Programar próxima sesión</button>
-      <button id="drawer-export-btn" class="drawer-item">💾 Exportar respaldo JSON</button>
-    </div>
+          <ion-content class="ion-padding">
+            <ion-card>
+              <ion-card-header>
+                <ion-card-subtitle>Próxima sesión</ion-card-subtitle>
+                <ion-card-title id="session-title">Sin programar</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <p id="session-meta">Agenda tu próxima consulta para llevar el conteo.</p>
+                <ion-button id="edit-session-btn" size="small" fill="outline" shape="round" style="margin-top: 8px;">
+                  Programar
+                </ion-button>
+              </ion-card-content>
+            </ion-card>
 
-    <div class="drawer-footer">
-      <button id="drawer-logout-btn" class="btn-danger btn-block">🚪 Cerrar sesión</button>
-    </div>
-  </aside>
+            <ion-card>
+              <ion-card-header>
+                <ion-card-title>¿Cómo te sientes ahora?</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="mood-grid">
+                  <ion-button class="mood-btn" data-mood="feliz" fill="outline" expand="block">😄</ion-button>
+                  <ion-button class="mood-btn" data-mood="meh" fill="outline" expand="block">😐</ion-button>
+                  <ion-button class="mood-btn" data-mood="triste" fill="outline" expand="block">😢</ion-button>
+                  <ion-button class="mood-btn" data-mood="enojado" fill="outline" expand="block">😡</ion-button>
+                </div>
 
-  <!-- ================= MAIN APP ================= -->
-  <div id="app-shell" class="container hidden">
+                <ion-item lines="none" style="margin-top: 8px;">
+                  <ion-label>Intensidad: <strong id="intensity-val">5</strong>/10</ion-label>
+                </ion-item>
+                <ion-range id="intensity-range" min="1" max="10" step="1" value="5" snaps="true"></ion-range>
 
-    <!-- Header limpio -->
-    <header class="app-header no-print">
-      <div class="brand">
-        <button id="menu-open-btn" class="btn-icon" aria-label="Abrir menú" title="Menú">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round">
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
-        </button>
-        <div class="logo-box">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-            <path d="M8 10h.01M16 10h.01"></path>
-            <path d="M9.5 13a3.5 3.5 0 0 0 5 0"></path>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-title">AmigAPP</div>
-          <div class="brand-sub">Tu espacio seguro entre sesiones</div>
-        </div>
-      </div>
+                <div style="margin: 12px 0;">
+                  <ion-chip class="tag-btn" data-tag="Trabajo"><ion-label>Trabajo</ion-label></ion-chip>
+                  <ion-chip class="tag-btn" data-tag="Pareja"><ion-label>Pareja</ion-label></ion-chip>
+                  <ion-chip class="tag-btn" data-tag="Familia"><ion-label>Familia</ion-label></ion-chip>
+                  <ion-chip class="tag-btn" data-tag="Salud"><ion-label>Salud</ion-label></ion-chip>
+                  <ion-chip class="tag-btn" data-tag="Descanso"><ion-label>Descanso</ion-label></ion-chip>
+                </div>
 
-      <div class="header-actions">
-        <span id="sync-badge" class="sync-badge">Conectando...</span>
-        <button id="theme-toggle-btn" class="btn-theme" title="Cambiar modo claro/oscuro">🌙</button>
-      </div>
-    </header>
+                <ion-textarea id="note-input" label="¿Qué pasó o qué estás pensando?" label-placement="stacked"
+                  fill="outline" rows="3" placeholder="Escribe libremente...">
+                </ion-textarea>
 
-    <!-- Next Session Banner -->
-    <section class="session-banner no-print">
-      <div class="session-info">
-        <div class="session-header-row">
-          <span class="session-label">Próxima Sesión</span>
-          <span id="session-countdown" class="session-badge">Sin programar</span>
-        </div>
-        <h3 id="session-title" class="session-title">Aún no tienes una sesión agendada</h3>
-        <p id="session-meta" class="session-meta">Programa tu próxima consulta para llevar el conteo de días y preparar
-          tu reporte.</p>
-      </div>
-      <div class="session-actions">
-        <button id="edit-session-btn" class="btn-secondary">Programar</button>
-        <a id="gcal-link-btn" class="btn-secondary hidden" target="_blank" rel="noopener">Google Calendar</a>
-        <button id="go-report-btn" class="btn-primary">Preparar reporte</button>
-      </div>
-    </section>
+                <ion-button id="save-entry-btn" expand="block" shape="round" style="margin-top: 16px;">
+                  Guardar registro
+                </ion-button>
+              </ion-card-content>
+            </ion-card>
+          </ion-content>
+        </ion-tab>
 
-    <!-- Navigation Tabs (Desktop) -->
-    <nav class="tabs no-print">
-      <button class="tab-btn active" data-tab="register">Registrar</button>
-      <button class="tab-btn" data-tab="history">Historial</button>
-      <button class="tab-btn" data-tab="trends">Tendencias</button>
-      <button class="tab-btn" data-tab="report">Reporte Psicólogo</button>
-      <button class="tab-btn" data-tab="profile">Mi Perfil</button>
-    </nav>
+        <!-- TAB 2: HISTORIAL -->
+        <ion-tab tab="history">
+          <ion-header translucent="true">
+            <ion-toolbar>
+              <ion-title>Historial</ion-title>
+            </ion-toolbar>
+          </ion-header>
+          <ion-content class="ion-padding">
+            <ion-searchbar id="search-input" placeholder="Buscar en tus notas..."></ion-searchbar>
+            <div id="history-list"></div>
+          </ion-content>
+        </ion-tab>
 
-    <!-- TAB: Register -->
-    <section id="tab-register" class="tab-panel active no-print">
-      <div class="card">
-        <h2>¿Cómo te sientes ahora?</h2>
-        <div class="mood-grid">
-          <button type="button" class="mood-btn" data-mood="feliz"><span
-              class="mood-emoji">😊</span><span>Feliz</span></button>
-          <button type="button" class="mood-btn" data-mood="meh"><span
-              class="mood-emoji">😐</span><span>Meh</span></button>
-          <button type="button" class="mood-btn" data-mood="triste"><span
-              class="mood-emoji">😢</span><span>Triste</span></button>
-          <button type="button" class="mood-btn" data-mood="enojado"><span
-              class="mood-emoji">😠</span><span>Enojado</span></button>
-        </div>
+        <!-- TAB 3: TENDENCIAS -->
+        <ion-tab tab="trends">
+          <ion-header translucent="true">
+            <ion-toolbar>
+              <ion-title>Tendencias</ion-title>
+            </ion-toolbar>
+          </ion-header>
+          <ion-content class="ion-padding">
+            <ion-card>
+              <ion-card-header><ion-card-title>Distribución</ion-card-title></ion-card-header>
+              <ion-card-content style="height: 240px;">
+                <canvas id="moodChart"></canvas>
+              </ion-card-content>
+            </ion-card>
+            <ion-card>
+              <ion-card-header><ion-card-title>Intensidad</ion-card-title></ion-card-header>
+              <ion-card-content style="height: 240px;">
+                <canvas id="intensityChart"></canvas>
+              </ion-card-content>
+            </ion-card>
+          </ion-content>
+        </ion-tab>
 
-        <div class="form-group">
-          <label for="intensity-range">Intensidad: <strong id="intensity-val">5</strong> / 10</label>
-          <input id="intensity-range" type="range" min="1" max="10" value="5" />
-        </div>
+        <!-- TAB 4: REPORTE -->
+        <ion-tab tab="report">
+          <ion-header translucent="true">
+            <ion-toolbar>
+              <ion-title>Reporte</ion-title>
+            </ion-toolbar>
+          </ion-header>
+          <ion-content class="ion-padding">
+            <div id="report-output"></div>
+            <ion-button id="copy-report-btn" expand="block" shape="round" fill="outline" style="margin-top: 12px;">
+              Copiar resumen
+            </ion-button>
+          </ion-content>
+        </ion-tab>
 
-        <div class="form-group">
-          <label>Contexto / Detonante</label>
-          <div class="tag-grid" id="tag-selector">
-            <button type="button" class="tag-btn" data-tag="Trabajo">Trabajo</button>
-            <button type="button" class="tag-btn" data-tag="Estudio">Estudio</button>
-            <button type="button" class="tag-btn" data-tag="Pareja">Pareja</button>
-            <button type="button" class="tag-btn" data-tag="Familia">Familia</button>
-            <button type="button" class="tag-btn" data-tag="Salud">Salud</button>
-            <button type="button" class="tag-btn" data-tag="Descanso">Descanso</button>
-            <button type="button" class="tag-btn" data-tag="Otro">Otro</button>
-          </div>
-        </div>
+        <!-- TAB 5: PERFIL -->
+        <ion-tab tab="profile">
+          <ion-header translucent="true">
+            <ion-toolbar>
+              <ion-title>Mi Perfil</ion-title>
+            </ion-toolbar>
+          </ion-header>
+          <ion-content class="ion-padding">
+            <ion-list inset="true">
+              <ion-item>
+                <ion-label>
+                  <h2 id="profile-display-name">Usuario</h2>
+                  <p id="profile-email">correo@ejemplo.com</p>
+                </ion-label>
+              </ion-item>
+              <ion-item>
+                <ion-input id="profile-nickname" label="Apodo" label-placement="stacked"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-input id="profile-psychologist" label="Psicólogo/a" label-placement="stacked"></ion-input>
+              </ion-item>
+            </ion-list>
+            <ion-button id="save-profile-btn" expand="block" shape="round" class="ion-margin-top">
+              Guardar perfil
+            </ion-button>
+            <ion-button id="logout-btn" expand="block" fill="clear" color="danger" class="ion-margin-top">
+              Cerrar sesión
+            </ion-button>
+          </ion-content>
+        </ion-tab>
 
-        <div class="form-group">
-          <label for="note-input">¿Qué pasó o qué estás pensando?</label>
-          <textarea id="note-input" rows="4" placeholder="Escribe libremente lo que sientes..."></textarea>
-        </div>
-
-        <div class="form-actions">
-          <button id="save-entry-btn" class="btn-primary">Guardar registro</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB: History -->
-    <section id="tab-history" class="tab-panel no-print">
-      <div class="card">
-        <div class="history-toolbar">
-          <input id="search-input" type="search" placeholder="Buscar en tus notas..." class="input-field" />
-          <select id="filter-mood" class="input-field">
-            <option value="all">Todos los ánimos</option>
-            <option value="feliz">Feliz</option>
-            <option value="meh">Meh</option>
-            <option value="triste">Triste</option>
-            <option value="enojado">Enojado</option>
-          </select>
-          <button id="export-json-btn" class="btn-secondary">Exportar JSON</button>
-          <label class="btn-secondary file-label">
-            Importar JSON
-            <input id="import-json-input" type="file" accept=".json" hidden />
-          </label>
-        </div>
-        <div id="history-list" class="history-list"></div>
-      </div>
-    </section>
-
-    <!-- TAB: Trends -->
-    <section id="tab-trends" class="tab-panel no-print">
-      <div class="charts-grid">
-        <div class="card">
-          <h3>Distribución emocional</h3>
-          <div class="chart-box"><canvas id="moodChart"></canvas></div>
-        </div>
-        <div class="card">
-          <h3>Intensidad en el tiempo</h3>
-          <div class="chart-box"><canvas id="intensityChart"></canvas></div>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Principales detonantes</h3>
-        <div id="top-triggers" class="triggers-list"></div>
-      </div>
-    </section>
-
-    <!-- TAB: Psychologist Report -->
-    <section id="tab-report" class="tab-panel">
-      <div class="card report-card">
-        <div class="report-controls no-print">
-          <select id="report-range" class="input-field">
-            <option value="7">Últimos 7 días</option>
-            <option value="14">Últimos 14 días</option>
-            <option value="30" selected>Últimos 30 días</option>
-            <option value="all">Todo el historial</option>
-          </select>
-          <div class="report-btns">
-            <button id="copy-report-btn" class="btn-secondary">Copiar resumen</button>
-            <button id="print-report-btn" class="btn-primary">Imprimir / PDF</button>
-          </div>
-        </div>
-
-        <div id="report-content" class="report-print-area">
-          <div class="report-header">
-            <h2>AmigAPP — Reporte de Seguimiento Emocional</h2>
-            <p id="report-meta"></p>
-          </div>
-          <div id="report-stats" class="report-stats"></div>
-          <h3>Registros destacados del período</h3>
-          <div id="report-entries"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB: Profile -->
-    <section id="tab-profile" class="tab-panel no-print">
-      <div class="card profile-hero">
-        <img id="profile-avatar" src="" alt="Avatar" class="avatar avatar--xl hidden" />
-        <div>
-          <h2 id="profile-display-name" class="profile-name">Usuario</h2>
-          <p id="profile-email" class="profile-email">correo@ejemplo.com</p>
-          <div class="profile-badges">
-            <span class="role-badge">Rol: Paciente</span>
-            <span class="sync-badge">Sincronizado con Firebase</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="report-stats">
-        <div class="stat-box">
-          <div id="profile-stat-total" class="stat-val">0</div>
-          <div class="stat-lbl">Registros totales</div>
-        </div>
-        <div class="stat-box">
-          <div id="profile-stat-mood" class="stat-val">—</div>
-          <div class="stat-lbl">Ánimo más frecuente</div>
-        </div>
-        <div class="stat-box">
-          <div id="profile-stat-last" class="stat-val">—</div>
-          <div class="stat-lbl">Último registro</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>Datos de acompañamiento</h3>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label for="profile-nickname">Nombre preferido / apodo</label>
-            <input id="profile-nickname" type="text" class="input-field"
-              placeholder="Cómo quieres aparecer en tu reporte" />
-          </div>
-          <div class="form-group">
-            <label for="profile-psychologist">Nombre de tu psicólogo/a (opcional)</label>
-            <input id="profile-psychologist" type="text" class="input-field" placeholder="Ej: Dra. Camila Pérez" />
-          </div>
-        </div>
-        <button id="save-profile-btn" class="btn-primary">Guardar perfil</button>
-      </div>
-
-      <div class="card">
-        <h3>Preferencias y datos</h3>
-        <div class="profile-actions-row">
-          <button id="profile-theme-btn" class="btn-secondary">Alternar Claro / Oscuro</button>
-          <button id="profile-session-btn" class="btn-secondary">Programar próxima sesión</button>
-          <button id="profile-export-btn" class="btn-secondary">Exportar respaldo JSON</button>
-          <button id="logout-btn" class="btn-danger">Cerrar sesión</button>
-        </div>
-      </div>
-    </section>
-
-  </div>
-
-  <!-- ================= MODAL: CONFIRM DELETE ================= -->
-  <div id="confirm-modal" class="modal-overlay">
-    <div class="modal-box">
-      <h3>¿Confirmar acción?</h3>
-      <p id="confirm-message">Esta acción no se puede deshacer.</p>
-      <div class="modal-actions">
-        <button id="confirm-cancel-btn" class="btn-secondary">Cancelar</button>
-        <button id="confirm-ok-btn" class="btn-danger">Eliminar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= MODAL: NEXT SESSION ================= -->
-  <div id="session-modal" class="modal-overlay">
-    <div class="modal-box">
-      <h3>Programar próxima sesión</h3>
-      <div class="form-row-2">
-        <div class="form-group">
-          <label for="session-date-input">Fecha</label>
-          <input id="session-date-input" type="date" class="input-field" />
-        </div>
-        <div class="form-group">
-          <label for="session-time-input">Hora</label>
-          <input id="session-time-input" type="time" class="input-field" />
-        </div>
-      </div>
-      <div class="form-group">
-        <label for="session-mode-input">Modalidad</label>
-        <select id="session-mode-input" class="input-field">
-          <option value="online">Online (Meet / Zoom)</option>
-          <option value="presencial">Presencial</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="session-link-input">Enlace o dirección (opcional)</label>
-        <input id="session-link-input" type="text" class="input-field" placeholder="https://meet.google.com/..." />
-      </div>
-      <div class="form-group">
-        <label for="session-note-input">Enfoque de la sesión (opcional)</label>
-        <input id="session-note-input" type="text" class="input-field" placeholder="Ej: Revisar detonantes laborales" />
-      </div>
-      <div class="modal-actions">
-        <button id="session-clear-btn" class="btn-danger">Quitar</button>
-        <button id="session-cancel-btn" class="btn-secondary">Cancelar</button>
-        <button id="session-save-btn" class="btn-primary">Guardar</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="toast hidden"></div>
-
-  <script type="module" src="./js/app.js"></script>
-</body>
-
-</html>
+        <!-- BARRA DE NAVEGACIÓN INFERIOR NATIVA -->
+        <ion-tab-bar slot="bottom">
+          <ion-tab-button tab="register">
+            <ion-icon name="add-circle-outline"></ion-icon>
+            <ion-label>Registrar</ion-label>
+            </ion-
