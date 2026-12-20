@@ -919,3 +919,136 @@ input[type="range"] {
     transform: translateX(260%);
   }
 }
+
+/* ================= MATERIAL DESIGN 3 OVERRIDES ================= */
+body {
+  font-family: "Roboto", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding-bottom: 84px;
+  /* Espacio para la Bottom Navigation en móvil */
+}
+
+/* Tarjetas planas por elevación (adios glass/glow) */
+.card,
+.session-banner,
+.login-card,
+.modal-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--outline-variant) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Botones estilo píldora M3 */
+.btn-primary {
+  background: var(--primary) !important;
+  color: var(--on-primary) !important;
+  border: none !important;
+  border-radius: var(--radius-pill) !important;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: none !important;
+  padding: 12px 24px;
+}
+
+.btn-secondary {
+  background: var(--secondary-container) !important;
+  color: var(--on-secondary-container) !important;
+  border: none !important;
+  border-radius: var(--radius-pill) !important;
+  font-weight: 500;
+  padding: 12px 20px;
+}
+
+.btn-danger {
+  background: var(--danger-bg) !important;
+  color: var(--danger) !important;
+  border: none !important;
+  border-radius: var(--radius-pill) !important;
+}
+
+/* Chips de detonantes / filtros (M3 Filter Chips) */
+.tag-btn,
+.tag-chip {
+  background: transparent !important;
+  color: var(--text) !important;
+  border: 1px solid var(--outline) !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+.tag-btn.selected {
+  background: var(--secondary-container) !important;
+  color: var(--on-secondary-container) !important;
+  border-color: transparent !important;
+}
+
+/* Tarjetas de estado de ánimo */
+.mood-btn {
+  background: var(--surface-high) !important;
+  border: 2px solid transparent !important;
+  border-radius: var(--radius-md) !important;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.mood-btn.selected {
+  background: var(--primary-container) !important;
+  color: var(--on-primary-container) !important;
+  border-color: var(--primary) !important;
+}
+
+/* Inputs limpios estilo M3 Outlined */
+input[type="text"],
+input[type="date"],
+input[type="time"],
+select,
+textarea {
+  background: var(--surface-high) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--outline-variant) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 12px 14px;
+}
+
+/* ================= BOTTOM NAVIGATION BAR (MÓVIL) ================= */
+.tabs {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .tabs {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-top: 1px solid var(--outline-variant);
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    justify-content: space-around;
+    gap: 2px;
+    margin: 0 !important;
+  }
+
+  .tab-btn {
+    flex: 1;
+    font-size: 0.72rem !important;
+    padding: 8px 4px !important;
+    border-radius: var(--radius-pill) !important;
+    background: transparent !important;
+    color: var(--text-muted) !important;
+    border: none !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tab-btn.active {
+    background: var(--secondary-container) !important;
+    color: var(--on-secondary-container) !important;
+    font-weight: 600;
+  }
+}
