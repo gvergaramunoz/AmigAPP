@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AmigAPP</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#121212" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <!-- Ionic Core por CDN (sin Node ni bundlers) -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.esm.js"></script>
+  <script nomodule src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core/css/ionic.bundle.css" />
+
+  <!-- Chart.js (lo sigues usando en Tendencias) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Tu tema personalizado encima de Ionic -->
+  <style>
+    :root {
+      --ion-color-primary: #34694f;
+      --ion-color-primary-rgb: 52, 105, 79;
+      --ion-color-primary-contrast: #ffffff;
+      --ion-color-primary-shade: #2e5c46;
+      --ion-color-primary-tint: #487861;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ion-color-primary: #9cd4b4;
+        --ion-color-primary-contrast: #003824;
+      }
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <ion-app>
+
+    <!-- ================= PANTALLA DE LOGIN ================= -->
+    <div id="login-screen" class="ion-page">
+      <ion-content class="ion-padding ion-text-center">
+        <div style="margin-top: 22vh; max-width: 360px; margin-inline: auto;">
+          <img src="./icons/icon-192.png" alt="AmigAPP" width="84" height="84" style="border-radius: 20px;" />
+          <h1 style="font-weight: 700; margin-top: 16px;">AmigAPP</h1>
+          <p style="opacity: 0.75;">Tu espacio seguro entre sesiones.</p>
+
+          <ion-button id="google-login-btn" expand="block" shape="round" style="margin-top: 24px;">
+            <ion-icon slot="start" name="logo-google"></ion-icon>
+            Continuar con Google
+          </ion-button>
+
+          <p id="login-error" class="hidden" style="color: var(--ion-color-danger); margin-top: 12px;"></p>
+        </div>
+      </ion-content>
+    </div>
+
+    <!-- ================= APP PRINCIPAL ================= -->
+    <div id="app-shell" class="ion-page hidden">
+      <ion-tabs>
+
+        <!-- TAB 1: REGISTRAR -->
+        <ion-tab tab="register">
+          <ion-header translucent="true">
+            <ion-toolbar>
+              <ion-title>AmigAPP</ion-title>
+              <ion-buttons slot="end">
+                <ion-button id="theme-toggle-btn">
+                  <ion-icon slot="icon-only" name="contrast-outline"></ion-icon>
+                </ion-button>
+              </ion-buttons>
+            </ion-toolbar>
+          </ion-header>
+
+          <ion-content class="ion-padding">
+            <ion-card>
+              <ion-card-header>
+                <ion-card-subtitle>Próxima sesión</ion-card-subtitle>
+                <ion-card-title id="session-title">Sin programar</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <p id="session-meta">Agenda tu próxima consulta para llevar el conteo.</p>
+                <ion-button id="edit-session-btn" size="small" fill="outline" shape="round" style="margin-top: 8px;">
+                  Programar
+                </ion-button>
+              </ion-card-content>
+            </ion-card>
+
+            <ion-card>
+              <ion-card-header>
+                <ion-card-title>¿Cómo te sientes ahora?</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="mood-grid">
+                  <ion-button class="mood-btn" data-mood="feliz" fill="outline" expand="block">😄</ion-button>
+                  <ion-button class="mood-btn" data-mood="meh" fill="outline" expand="block">😐</ion-button>
+                  <ion-button class="mood-btn" data-mood="triste" fill="outline" expand="block">😢</ion-button>
+                  <ion-button class="mood-btn" data-mood="enojado" fill="outline" expand="block">😡</ion-button>
+                </div>
+
+                <ion-item lines="none" style="margin-top: 8px;">
+                  <ion-label>Intensidad: <strong id="intensity-val">5</strong>/10</ion-label>
+                </ion-item>
+                <ion-range id="intensity-range" min="1" max="10" step="1" value="5" snaps="true"></ion-range>
+
+                <div style="margin: 12px 0;">
+                  <ion-chip class="tag-btn" data-tag="Trabajo"><ion-label>Trabajo</ion-label></ion-chip>
+                  <ion-chip class="tag-btn" data-tag="Pareja"><ion-label>Pareja</ion-label></ion-chip>
+                  <ion-chip class="tag-btn" data-tag="Familia"><ion-label>Familia</ion-label></ion-chip>
+                  <ion-chip class="tag-btn" data-tag="Salud"><ion-label>Salud</ion-label></ion-chip>
+                  <ion-chip class="tag-btn" data-tag="Descanso"><ion-label>Descanso</ion-label></ion-chip>
+                </div>
+
+                <ion-textarea
+                  id="note-input"
+                  label="¿Qué pasó o qué estás pensando?"
+                  label-placement="stacked"
+                  fill="outline"
+                  rows="3"
+                  placeholder="Escribe libremente...">
+                </ion-textarea>
+
+                <ion-button id="save-entry-btn" expand="block" shape="round" style="margin-top: 16px;">
+                  Guardar registro
+                </ion-button>
+              </ion-card-content>
+            </ion-card>
+          </ion-content>
+        </ion-tab>
+
+        <!-- TAB 2: HISTORIAL -->
+        <ion-tab tab="history">
+          <ion-header translucent="true">
+            <ion-toolbar>
+              <ion-title>Historial</ion-title>
+            </ion-toolbar>
+          </ion-header>
+          <ion-content class="ion-padding">
+            <ion-searchbar id="search-input" placeholder="Buscar en tus notas..."></ion-searchbar>
+            <div id="history-list"></div>
+          </ion-content>
+        </ion-tab>
+
+        <!-- TAB 3: TENDENCIAS -->
+        <ion-tab tab="trends">
+          <ion-header translucent="true">
+            <ion-toolbar>
+              <ion-title>Tendencias</ion-title>
+            </ion-toolbar>
+          </ion-header>
+          <ion-content class="ion-padding">
+            <ion-card>
+              <ion-card-header><ion-card-title>Distribución</ion-card-title></ion-card-header>
+              <ion-card-content style="height: 240px;">
+                <canvas id="moodChart"></canvas>
+              </ion-card-content>
+            </ion-card>
+            <ion-card>
+              <ion-card-header><ion-card-title>Intensidad</ion-card-title></ion-card-header>
+              <ion-card-content style="height: 240px;">
+                <canvas id="intensityChart"></canvas>
+              </ion-card-content>
+            </ion-card>
+          </ion-content>
+        </ion-tab>
+
+        <!-- TAB 4: REPORTE -->
+        <ion-tab tab="report">
+          <ion-header translucent="true">
+            <ion-toolbar>
+              <ion-title>Reporte</ion-title>
+            </ion-toolbar>
+          </ion-header>
+          <ion-content class="ion-padding">
+            <div id="report-output"></div>
+            <ion-button id="copy-report-btn" expand="block" shape="round" fill="outline" style="margin-top: 12px;">
+              Copiar resumen
+            </ion-button>
+          </ion-content>
+        </ion-tab>
+
+        <!-- TAB 5: PERFIL -->
+        <ion-tab tab="profile">
+          <ion-header translucent="true">
+            <ion-toolbar>
+              <ion-title>Mi Perfil</ion-title>
+            </ion-toolbar>
+          </ion-header>
+          <ion-content class="ion-padding">
+            <ion-list inset="true">
+              <ion-item>
+                <ion-label>
+                  <h2 id="profile-display-name">Usuario</h2>
+                  <p id="profile-email">correo@ejemplo.com</p>
+                </ion-label>
+              </ion-item>
+              <ion-item>
+                <ion-input id="profile-nickname" label="Apodo" label-placement="stacked"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-input id="profile-psychologist" label="Psicólogo/a" label-placement="stacked"></ion-input>
+              </ion-item>
+            </ion-list>
+            <ion-button id="save-profile-btn" expand="block" shape="round" class="ion-margin-top">
+              Guardar perfil
+            </ion-button>
+            <ion-button id="logout-btn" expand="block" fill="clear" color="danger" class="ion-margin-top">
+              Cerrar sesión
+            </ion-button>
+          </ion-content>
+        </ion-tab>
+
+        <!-- BARRA DE NAVEGACIÓN INFERIOR NATIVA -->
+        <ion-tab-bar slot="bottom">
+          <ion-tab-button tab="register">
+            <ion-icon name="add-circle-outline"></ion-icon>
+            <ion-label>Registrar</ion-label>
+          </ion-tab-button>
+          <ion-tab-button tab="history">
+            <ion-icon name="time-outline"></ion-icon>
+            <ion-label>Historial</ion-label>
+          </ion-tab-button>
+          <ion-tab-button tab="trends">
+            <ion-icon name="stats-chart-outline"></ion-icon>
+            <ion-label>Tendencias</ion-label>
+          </ion-tab-button>
+          <ion-tab-button tab="report">
+            <ion-icon name="document-text-outline"></ion-icon>
+            <ion-label>Reporte</ion-label>
+          </ion-tab-button>
+          <ion-tab-button tab="profile">
+            <ion-icon name="person-circle-outline"></ion-icon>
+            <ion-label>Perfil</ion-label>
+          </ion-tab-button>
+        </ion-tab-bar>
+
+      </ion-tabs>
+    </div>
+
+  </ion-app>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
