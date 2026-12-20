@@ -45,9 +45,16 @@
     .hidden {
       display: none !important;
     }
+
+    .mood-btn {
+      --border-radius: 16px;
+      --border-width: 1.5px;
+      height: 56px;
+      font-size: 1.65rem;
+      margin: 0;
+    }
   </style>
 </head>
-<script type="module" src="./js/app.js"></script>
 
 <body>
   <ion-app>
@@ -225,4 +232,31 @@
           <ion-tab-button tab="register">
             <ion-icon name="add-circle-outline"></ion-icon>
             <ion-label>Registrar</ion-label>
-            </ion-
+          </ion-tab-button>
+          <ion-tab-button tab="history">
+            <ion-icon name="time-outline"></ion-icon>
+            <ion-label>Historial</ion-label>
+          </ion-tab-button>
+          <ion-tab-button tab="trends">
+            <ion-icon name="stats-chart-outline"></ion-icon>
+            <ion-label>Tendencias</ion-label>
+          </ion-tab-button>
+          <ion-tab-button tab="report">
+            <ion-icon name="document-text-outline"></ion-icon>
+            <ion-label>Reporte</ion-label>
+          </ion-tab-button>
+          <ion-tab-button tab="profile">
+            <ion-icon name="person-circle-outline"></ion-icon>
+            <ion-label>Perfil</ion-label>
+          </ion-tab-button>
+        </ion-tab-bar>
+
+      </ion-tabs>
+    </div>
+
+  </ion-app>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+
+</html>
