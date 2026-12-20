@@ -1,0 +1,26 @@
+{
+  "name": "AmigAPP — Tu espacio seguro",
+  "short_name": "AmigAPP",
+  "description": "Registra cómo te sientes entre sesiones y prepara tu reporte para terapia.",
+  "start_url": "/AmigAPP/",
+  "scope": "/AmigAPP/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "es-CL",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
